@@ -17,25 +17,11 @@ class PaymentController
 {
     public function index(Request $request): View
     {
-        $status = (string) $request->query('status', '');
         $search = trim((string) $request->query('q'));
         $sort = $request->query('sort') === 'oldest' ? 'oldest' : 'recent';
 
-        $classificationMap = [
-            'partial' => 'partial',
-            'complete' => 'paid',
-            'paid' => 'paid',
-            'unpaid' => 'unpaid',
-            'none' => 'unpaid',
-        ];
-        $summaryStatus = $classificationMap[$status] ?? null;
-
         $payments = Payment::query()
             ->with(['booking.client', 'booking.package' => fn ($query) => $query->withTrashed(), 'recorder'])
-            ->when(
-                $summaryStatus !== null,
-                fn ($query) => $query->whereHas('booking.paymentSummary', fn ($summary) => $summary->where('payment_status', $summaryStatus))
-            )
             ->when($search !== '', function ($query) use ($search) {
                 $needle = '%'.mb_strtolower($search).'%';
                 $query->where(fn ($inner) => $inner
@@ -87,7 +73,7 @@ class PaymentController
 
         $downpaymentPercent = StudioSetting::get('downpayment_percent', 30);
 
-        return view('admin.payments.index', compact('payments', 'status', 'search', 'sort', 'activeBookings', 'stats', 'downpaymentPercent'));
+        return view('admin.payments.index', compact('payments', 'search', 'sort', 'activeBookings', 'stats', 'downpaymentPercent'));
     }
 
     public function store(StorePaymentRequest $request, PaymentService $payments): RedirectResponse

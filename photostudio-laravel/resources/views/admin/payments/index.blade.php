@@ -43,27 +43,19 @@
     <div class="card card-clean">
         <div class="card-body p-3 p-md-4">
             <form id="paymentFilterForm" method="GET" action="{{ route('admin.payments.index') }}" class="row g-2 align-items-center">
-                <div class="col-12 col-lg-5">
+                <div class="col-12 col-md-7">
                     <div class="input-group">
                         <span class="input-group-text bg-transparent text-muted"><i class="bi bi-search"></i></span>
                         <input id="paymentSearchInput" type="search" name="q" class="form-control" placeholder="Search payment reference or booking..." value="{{ $search }}" autocomplete="off">
                     </div>
                 </div>
-                <div class="col-12 col-sm-5 col-lg-3">
-                    <select id="paymentStatusFilter" name="status" class="form-select" aria-label="Payment Status">
-                        <option value="">All Payment Statuses</option>
-                        <option value="partial" @selected($status === 'partial')>Partial Payment</option>
-                        <option value="complete" @selected($status === 'complete' || $status === 'paid')>Complete Payment</option>
-                        <option value="unpaid" @selected($status === 'unpaid' || $status === 'none')>No Partial Payment</option>
-                    </select>
-                </div>
-                <div class="col-12 col-sm-5 col-lg-3">
+                <div class="col-12 col-sm-8 col-md-4">
                     <select id="paymentSortFilter" name="sort" class="form-select" aria-label="Sort payments">
                         <option value="recent" @selected($sort === 'recent')>Most Recent</option>
                         <option value="oldest" @selected($sort === 'oldest')>Oldest</option>
                     </select>
                 </div>
-                <div id="clearPaymentFiltersWrap" class="col-12 col-sm-2 col-lg-1 text-sm-end {{ ($search || $status) ? '' : 'd-none' }}">
+                <div id="clearPaymentFiltersWrap" class="col-12 col-sm-4 col-md-1 text-sm-end {{ $search ? '' : 'd-none' }}">
                     <a id="clearPaymentFiltersBtn" href="{{ route('admin.payments.index', $sort === 'oldest' ? ['sort' => 'oldest'] : []) }}" class="btn btn-link text-muted p-0 text-decoration-none">Clear</a>
                 </div>
             </form>
@@ -142,7 +134,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('paymentFilterForm');
     const searchInput = document.getElementById('paymentSearchInput');
-    const statusSelect = document.getElementById('paymentStatusFilter');
     const sortSelect = document.getElementById('paymentSortFilter');
     const clearWrap = document.getElementById('clearPaymentFiltersWrap');
     const clearBtn = document.getElementById('clearPaymentFiltersBtn');
@@ -153,18 +144,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let activeController = null;
 
     const updateClearVisibility = () => {
-        const hasFilters = searchInput.value.trim() !== '' || statusSelect.value !== '';
+        const hasFilters = searchInput.value.trim() !== '';
         clearWrap.classList.toggle('d-none', !hasFilters);
     };
 
     const buildFilterUrl = () => {
         const url = new URL(baseUrl, window.location.origin);
         const search = searchInput.value.trim();
-        const status = statusSelect.value;
         const sort = sortSelect.value;
 
         if (search !== '') url.searchParams.set('q', search);
-        if (status !== '') url.searchParams.set('status', status);
         if (sort === 'oldest') url.searchParams.set('sort', 'oldest');
 
         return url.toString();
@@ -212,12 +201,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    statusSelect.addEventListener('change', () => {
-        clearTimeout(debounceTimer);
-        updateClearVisibility();
-        fetchPayments(buildFilterUrl());
-    });
-
     sortSelect.addEventListener('change', () => {
         clearTimeout(debounceTimer);
         fetchPayments(buildFilterUrl());
@@ -241,7 +224,6 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         clearTimeout(debounceTimer);
         searchInput.value = '';
-        statusSelect.value = '';
         updateClearVisibility();
         fetchPayments(buildFilterUrl());
     });
