@@ -2467,6 +2467,43 @@ a {
         text-transform: capitalize;
         border-radius: 8px !important;
         padding: 0.4rem 0.7rem;
+        box-shadow: none !important;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fc-button-group {
+        gap: 0.25rem;
+    }
+
+    .fc-button-primary {
+        background-color: #fffdfa;
+        border-color: #ddd3c4;
+        color: #23211d;
+
+        &:hover {
+            background-color: #f4ede0;
+            border-color: #cfc1aa;
+            color: #23211d;
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(156, 118, 56, 0.28) !important;
+        }
+
+        &.fc-button-active,
+        &:not(:disabled):active {
+            background-color: #23211d;
+            border-color: #23211d;
+            color: #ffffff;
+
+            &:hover,
+            &:focus-visible {
+                background-color: #171512;
+                border-color: #171512;
+                color: #ffffff;
+            }
+        }
     }
 
     .fc-col-header-cell-cushion {
