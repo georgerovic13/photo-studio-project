@@ -55,6 +55,9 @@
             </a>
 
             <div class="nav-section">System</div>
+            <a class="nav-link {{ request()->routeIs('admin.sms-logs.*') ? 'active' : '' }}" href="{{ route('admin.sms-logs.index') }}">
+                <i class="bi bi-chat-left-text"></i> SMS logs
+            </a>
             <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.edit') }}">
                 <i class="bi bi-sliders2"></i> Studio settings
             </a>

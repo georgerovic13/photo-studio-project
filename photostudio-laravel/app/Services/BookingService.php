@@ -213,6 +213,7 @@ class BookingService
         $this->assertStatus($booking, [BookingStatus::Approved]);
 
         $booking->update(['status' => BookingStatus::Completed]);
+        $this->safeNotify(fn () => $this->notifications->bookingCompleted($booking));
         $this->safeNotify(fn () => $this->reminders->cancelForBooking($booking));
 
         return $booking->fresh();

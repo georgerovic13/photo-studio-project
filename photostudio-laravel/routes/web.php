@@ -121,6 +121,8 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::patch('/payments/{payment}/reject', [Admin\PaymentController::class, 'reject'])->name('payments.reject');
         Route::patch('/payments/{payment}/refund', [Admin\PaymentController::class, 'refund'])->name('payments.refund');
 
+        Route::get('/sms-logs', [Admin\SmsLogController::class, 'index'])->name('sms-logs.index');
+
         Route::get('/settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [Admin\SettingController::class, 'update'])->name('settings.update');
     });

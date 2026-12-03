@@ -9,7 +9,10 @@ use Throwable;
 
 class NotificationService
 {
-    public function __construct(private ClientNotificationService $clientNotifications) {}
+    public function __construct(
+        private ClientNotificationService $clientNotifications,
+        private ?TextBeeSmsService $sms = null,
+    ) {}
 
     public function bookingApproved(Booking $booking): void
     {
@@ -19,6 +22,12 @@ class NotificationService
             'Booking approved',
             'Your booking '.$booking->booking_reference.' is approved for '.$booking->session_label.'.',
             'booking:'.$booking->id.':approved',
+        );
+
+        $this->sendClientSms(
+            $booking,
+            'Lumen Studio: Hi '.$this->clientFirstName($booking).', your booking '.$booking->booking_reference.' is APPROVED for '.$booking->session_label.'.',
+            'approved',
         );
     }
 
@@ -54,6 +63,12 @@ class NotificationService
             $message,
             'booking:'.$booking->id.':rescheduled:'.Str::uuid(),
         );
+
+        $smsText = 'Lumen Studio: Hi '.$this->clientFirstName($booking).', your booking '.$booking->booking_reference.' has been RESCHEDULED to '.$booking->session_label.'.';
+        if (filled($changeNote)) {
+            $smsText .= ' '.$changeNote;
+        }
+        $this->sendClientSms($booking, $smsText, 'rescheduled');
     }
 
     public function bookingCancelled(Booking $booking, ?string $reason = null): void
@@ -70,6 +85,29 @@ class NotificationService
             'Booking cancelled',
             $message,
             'booking:'.$booking->id.':cancelled',
+        );
+
+        $smsText = 'Lumen Studio: Hi '.$this->clientFirstName($booking).', your booking '.$booking->booking_reference.' has been CANCELLED.';
+        if (filled($reason)) {
+            $smsText .= ' Reason: '.$reason;
+        }
+        $this->sendClientSms($booking, $smsText, 'cancelled');
+    }
+
+    public function bookingCompleted(Booking $booking): void
+    {
+        $this->createClientAlert(
+            $booking,
+            'booking_completed',
+            'Session completed',
+            'Your session '.$booking->booking_reference.' has been marked as completed. Thank you for choosing Lumen Studio!',
+            'booking:'.$booking->id.':completed',
+        );
+
+        $this->sendClientSms(
+            $booking,
+            'Lumen Studio: Hi '.$this->clientFirstName($booking).', your session '.$booking->booking_reference.' is now COMPLETED. Thank you for choosing Lumen Studio!',
+            'completed',
         );
     }
 
@@ -113,5 +151,19 @@ class NotificationService
 
             return false;
         }
+    }
+
+    private function sendClientSms(Booking $booking, string $message, ?string $event = null): void
+    {
+        $booking->loadMissing('client');
+        $sms = $this->sms ?? app(TextBeeSmsService::class);
+        $sms->send($booking->client?->phone, $message, $booking, $event);
+    }
+
+    private function clientFirstName(Booking $booking): string
+    {
+        $booking->loadMissing('client');
+
+        return $booking->client?->first_name ?: 'Client';
     }
 }

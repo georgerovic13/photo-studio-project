@@ -69,23 +69,31 @@ class ScheduleService
             return $this->fail('That time overlaps an unavailable period set by the studio. Please choose another slot.');
         }
 
-        $overlap = Booking::query()
+        $overlappingBookings = Booking::query()
             ->whereDate('session_date', $date->toDateString())
-            ->where('status', BookingStatus::Approved->value)
+            ->whereIn('status', [
+                BookingStatus::Approved->value,
+                BookingStatus::Pending->value,
+                BookingStatus::Quoted->value,
+            ])
             ->when($excludeBookingId, fn ($query) => $query->whereKeyNot($excludeBookingId))
-            ->get(['id', 'start_time', 'end_time'])
-            ->contains(function ($booking) use ($startMinutes, $endWithBuffer, $buffer) {
+            ->get(['id', 'status', 'start_time', 'end_time'])
+            ->filter(function ($booking) use ($startMinutes, $endWithBuffer, $buffer) {
                 $bStart = $this->toMinutes($booking->start_time);
                 $bEndWithBuffer = $this->toMinutes($booking->end_time) + $buffer;
 
                 return $startMinutes < $bEndWithBuffer && $endWithBuffer > $bStart;
             });
 
-        if ($overlap) {
+        if ($overlappingBookings->isNotEmpty()) {
             $next = $this->suggestedSlots($date, $durationMinutes, $excludeBookingId, 2);
+            $hasApproved = $overlappingBookings->contains(fn ($booking) => $booking->status === BookingStatus::Approved);
+            $prefix = $hasApproved
+                ? 'That time overlaps an approved session or its cleanup buffer.'
+                : 'That time is already reserved by a pending booking or its cleanup buffer.';
 
             return $this->fail(
-                'That time overlaps an approved session or its cleanup buffer.'.($next === [] ? ' Please try another date.' : ' Next available: '.implode(', ', $next).'.')
+                $prefix.($next === [] ? ' Please try another date.' : ' Next available: '.implode(', ', $next).'.')
             );
         }
 
@@ -139,7 +147,11 @@ class ScheduleService
 
         $bookings = Booking::query()
             ->whereDate('session_date', $date->toDateString())
-            ->where('status', BookingStatus::Approved->value)
+            ->whereIn('status', [
+                BookingStatus::Approved->value,
+                BookingStatus::Pending->value,
+                BookingStatus::Quoted->value,
+            ])
             ->when($excludeBookingId, fn ($query) => $query->whereKeyNot($excludeBookingId))
             ->get(['start_time', 'end_time'])
             ->map(fn ($b) => [
