@@ -250,13 +250,13 @@ class AdminBookingFilterTest extends TestCase
         $oldestResponse->assertOk();
         $oldestResponse->assertSeeInOrder(['PS-20261201-OLD1', 'PS-20261201-NEW2']);
 
-        // Filtering by booking created_at date also matches records created on that date
+        // Filtering by created_at date does NOT match when session_date is different
         $createdDateResponse = $this->actingAs($this->admin)
             ->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
             ->get(route('admin.bookings.index', ['date' => '2026-11-25']));
 
         $createdDateResponse->assertOk();
-        $createdDateResponse->assertSee('PS-20261201-NEW2');
+        $createdDateResponse->assertDontSee('PS-20261201-NEW2');
         $createdDateResponse->assertDontSee('PS-20261201-OLD1');
         $createdDateResponse->assertDontSee('PS-20261210-OTH3');
     }

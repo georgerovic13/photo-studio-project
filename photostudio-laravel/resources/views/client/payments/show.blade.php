@@ -2,8 +2,16 @@
 
 @section('title', 'Payment details · '.$booking->booking_reference)
 
+@push('head')
+@include('client.payments._receipt_print_styles')
+@endpush
+
 @section('content')
-    <div class="container-wide">
+    <template id="paymentReceiptTemplate">
+        @include('client.payments._receipt_print')
+    </template>
+
+    <div class="container-wide print-hidden">
         <div class="page-heading print-hidden">
             <div>
                 <div class="eyebrow mb-2">Payment details</div>
@@ -109,3 +117,34 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const receiptTemplate = document.getElementById('paymentReceiptTemplate');
+    if (!receiptTemplate) {
+        return;
+    }
+
+    let printArea = document.getElementById('paymentReceiptPrintArea');
+    if (!printArea) {
+        printArea = document.createElement('div');
+        printArea.id = 'paymentReceiptPrintArea';
+        document.body.appendChild(printArea);
+    }
+
+    const preparePrint = () => {
+        printArea.innerHTML = receiptTemplate.innerHTML;
+        document.body.classList.add('printing-payment-receipt');
+    };
+
+    const cleanupPrint = () => {
+        document.body.classList.remove('printing-payment-receipt');
+        printArea.innerHTML = '';
+    };
+
+    window.addEventListener('beforeprint', preparePrint);
+    window.addEventListener('afterprint', cleanupPrint);
+});
+</script>
+@endpush

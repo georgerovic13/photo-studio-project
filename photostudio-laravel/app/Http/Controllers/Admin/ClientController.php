@@ -17,17 +17,25 @@ class ClientController
         $clients = User::query()
             ->clients()
             ->withCount('bookings')
-            ->when($search !== '', fn ($query) => $query->where(fn ($inner) => $inner
-                ->where('first_name', 'ilike', '%'.$search.'%')
-                ->orWhere('last_name', 'ilike', '%'.$search.'%')
-                ->orWhere('email', 'ilike', '%'.$search.'%')
-                ->orWhere('phone', 'ilike', '%'.$search.'%')))
+            ->when($search !== '', function ($query) use ($search) {
+                $needle = '%'.mb_strtolower($search).'%';
+                $query->where(fn ($inner) => $inner
+                    ->whereRaw('LOWER(first_name) LIKE ?', [$needle])
+                    ->orWhereRaw('LOWER(last_name) LIKE ?', [$needle])
+                    ->orWhereRaw("LOWER(first_name || ' ' || last_name) LIKE ?", [$needle])
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$needle])
+                    ->orWhereRaw("LOWER(COALESCE(phone, '')) LIKE ?", [$needle]));
+            })
             ->when($status === 'active', fn ($query) => $query->where('is_active', true))
             ->when($status === 'inactive', fn ($query) => $query->where('is_active', false))
             ->orderBy('last_name')
             ->orderBy('first_name')
             ->paginate(12)
             ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('admin.clients._table', compact('clients'));
+        }
 
         return view('admin.clients.index', compact('clients', 'search', 'status'));
     }

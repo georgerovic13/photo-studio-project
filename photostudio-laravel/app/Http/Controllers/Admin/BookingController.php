@@ -32,12 +32,8 @@ class BookingController
             )
             ->when($date !== '', function ($query) use ($date) {
                 $day = Carbon::parse($date, config('app.timezone'));
-                $dayStart = $day->copy()->startOfDay();
-                $dayEnd = $day->copy()->endOfDay();
 
-                $query->where(fn ($inner) => $inner
-                    ->whereDate('session_date', $day->toDateString())
-                    ->orWhereBetween('created_at', [$dayStart, $dayEnd]));
+                $query->whereDate('session_date', $day->toDateString());
             })
             ->when($search !== '', function ($query) use ($search) {
                 $needle = '%'.mb_strtolower($search).'%';

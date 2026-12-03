@@ -57,18 +57,20 @@ class PaymentController
             ? (int) min(100, max(0, round(($totalPaid / $totalAmount) * 100)))
             : 0;
 
+        $viewData = compact(
+            'booking',
+            'totalAmount',
+            'totalPaid',
+            'remainingBalance',
+            'downpaymentRequired',
+            'downpaymentPercent',
+            'progressPercent'
+        );
+
         if ($request->ajax()) {
-            return view('client.payments._details_modal_body', compact(
-                'booking',
-                'totalAmount',
-                'totalPaid',
-                'remainingBalance',
-                'downpaymentRequired',
-                'downpaymentPercent',
-                'progressPercent'
-            ));
+            return view('client.payments._details_modal_body', $viewData);
         }
 
-        return view('client.payments.show', compact('booking'));
+        return view('client.payments.show', $viewData);
     }
 }

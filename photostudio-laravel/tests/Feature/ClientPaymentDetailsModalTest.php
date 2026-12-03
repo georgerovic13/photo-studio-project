@@ -49,9 +49,16 @@ class ClientPaymentDetailsModalTest extends TestCase
         $response->assertSee('id="paymentDetailsModal"', false);
         $response->assertSee('id="printReceiptBtn"', false);
         $response->assertSee('Print Receipt');
-        $response->assertSee('size: 100mm auto;', false);
+        $response->assertSee('size: 100mm 220mm;', false);
         $response->assertSee('margin: 5mm;', false);
         $response->assertSee(route('client.payments.show', $booking));
+
+        // Standalone payment page also includes the 100mm receipt print layout
+        $paymentPageResponse = $this->actingAs($this->client)->get(route('client.payments.show', $booking));
+        $paymentPageResponse->assertOk();
+        $paymentPageResponse->assertSee('size: 100mm 220mm;', false);
+        $paymentPageResponse->assertSee('class="receipt-print-sheet"', false);
+        $paymentPageResponse->assertSee('PAYMENT RECEIPT');
     }
 
     public function test_unpaid_booking_with_no_transactions_renders_empty_state_and_instructions(): void
