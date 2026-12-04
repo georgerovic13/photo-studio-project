@@ -120,7 +120,7 @@
         </div>
     </section>
 
-    <section class="section">
+    <section class="section-tight">
         <div class="container-wide">
             <div class="row g-5 align-items-start">
                 <div class="col-lg-5">
@@ -154,29 +154,6 @@
     </section>
 
     <section class="section-tight">
-        <div class="container-wide">
-            <div class="quote-band">
-                <div class="eyebrow mb-4" style="color:#d9bd8a;">Kind words</div>
-                <blockquote>“We came in with a vague idea and left with photographs that feel like our actual life — just a little more golden.”</blockquote>
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="avatar" style="background:rgba(255,255,255,.12);color:#f3eadc;">AC</span>
-                        <div>
-                            <div class="fw-semibold" style="color:#f5ede0;">Ana &amp; Carlo</div>
-                            <div class="small" style="color:rgba(243,234,220,.62);">Family session, 2025</div>
-                        </div>
-                    </div>
-                    <div class="d-flex gap-1" style="color:#d9bd8a;">
-                        @for ($i = 0; $i < 5; $i++)
-                            <i class="bi bi-star-fill"></i>
-                        @endfor
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section">
         <div class="container-wide">
             <div class="cta-band">
                 <div class="row align-items-center g-4">
