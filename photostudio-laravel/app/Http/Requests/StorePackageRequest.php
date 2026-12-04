@@ -19,15 +19,18 @@ class StorePackageRequest extends FormRequest
             $this->merge(['slug' => Str::slug($this->input('name'))]);
         }
 
-        $inclusions = collect($this->input('inclusions', []))
-            ->mapWithKeys(fn ($quantity, $id) => [(int) $id => ['included_quantity' => (int) $quantity]])
-            ->filter(fn ($row) => $row['included_quantity'] > 0)
-            ->all();
+        $selectedServices = $this->input('selected_services');
+        $inclusions = \is_array($selectedServices)
+            ? collect($selectedServices)->mapWithKeys(fn ($id) => [(int) $id => ['included_quantity' => 1]])->all()
+            : collect($this->input('inclusions', []))
+                ->mapWithKeys(fn ($quantity, $id) => [(int) $id => ['included_quantity' => (int) $quantity]])
+                ->filter(fn ($row) => $row['included_quantity'] > 0)
+                ->all();
 
         $this->merge([
             'services' => $inclusions,
-            'is_active' => $this->boolean('is_active'),
-            'is_archived' => $this->boolean('is_archived'),
+            'is_active' => $this->input('is_active', false),
+            'is_archived' => $this->input('is_archived', false),
         ]);
     }
 
@@ -48,6 +51,8 @@ class StorePackageRequest extends FormRequest
             'inclusions.*' => ['integer', 'min:0', 'max:20'],
             'services' => ['nullable', 'array'],
             'services.*.included_quantity' => ['integer', 'min:1', 'max:20'],
+            'selected_services' => ['nullable', 'array'],
+            'selected_services.*' => ['integer', Rule::exists('services', 'id')],
         ];
     }
 

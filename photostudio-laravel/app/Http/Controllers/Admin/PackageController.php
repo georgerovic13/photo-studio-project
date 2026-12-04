@@ -7,6 +7,7 @@ use App\Models\Package;
 use App\Models\Service;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -38,7 +39,9 @@ class PackageController
             return view('admin.packages._table', compact('packages', 'search', 'status'));
         }
 
-        return view('admin.packages.index', compact('packages', 'search', 'status'));
+        $services = Service::query()->orderBy('category')->orderBy('name')->get();
+
+        return view('admin.packages.index', compact('packages', 'search', 'status', 'services'));
     }
 
     public function create(): View
@@ -125,5 +128,32 @@ class PackageController
         $package->update(['is_archived' => false, 'is_active' => true]);
 
         return back()->with('success', $package->name.' restored to the catalog.');
+    }
+
+    public function destroy(Package $package): RedirectResponse
+    {
+        $deleted = DB::transaction(function () use ($package): ?bool {
+            $lockedPackage = Package::query()->lockForUpdate()->findOrFail($package->getKey());
+
+            if ($lockedPackage->bookings()->exists()) {
+                return null;
+            }
+
+            return $lockedPackage->forceDelete() === true;
+        });
+
+        if ($deleted === null) {
+            return back()->with('error', 'Package "'.$package->name.'" has existing bookings and cannot be permanently deleted. Archive it instead to preserve booking history.');
+        }
+
+        if (! $deleted) {
+            return back()->with('error', 'Package "'.$package->name.'" could not be deleted. Please try again.');
+        }
+
+        if ($package->cover_image && ! Storage::disk('public')->delete($package->cover_image)) {
+            return back()->with('error', 'Package "'.$package->name.'" was deleted, but its cover image could not be removed from storage.');
+        }
+
+        return back()->with('success', 'Package "'.$package->name.'" permanently deleted.');
     }
 }

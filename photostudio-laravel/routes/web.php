@@ -89,7 +89,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
         Route::get('/dashboard', Admin\DashboardController::class)->name('dashboard');
 
-        Route::resource('packages', Admin\PackageController::class)->except(['show', 'destroy']);
+        Route::resource('packages', Admin\PackageController::class)->except(['show']);
         Route::patch('/packages/{package}/toggle', [Admin\PackageController::class, 'toggle'])->name('packages.toggle');
         Route::patch('/packages/{package}/archive', [Admin\PackageController::class, 'archive'])->name('packages.archive');
         Route::patch('/packages/{package}/restore', [Admin\PackageController::class, 'restore'])->name('packages.restore');

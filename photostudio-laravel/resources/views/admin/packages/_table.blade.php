@@ -8,7 +8,7 @@
                 <th>Inclusions</th>
                 <th>Bookings</th>
                 <th>Status</th>
-                <th class="text-end" style="min-width: 180px;">Actions</th>
+                <th class="text-end" style="min-width: 220px;">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -77,6 +77,18 @@
                                     </button>
                                 </form>
                             @endif
+
+                            <button
+                                type="button"
+                                class="btn btn-sm btn-icon btn-outline-danger d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                title="Delete package permanently"
+                                aria-label="Delete {{ $pkg->display_name }}"
+                                data-delete-package
+                                data-delete-url="{{ route('admin.packages.destroy', $pkg) }}"
+                                data-package-name="{{ $pkg->display_name }}"
+                            >
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

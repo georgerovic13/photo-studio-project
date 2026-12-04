@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Lumen Studio · Portrait & wedding photography in Quezon City')
+@section('title', 'Lumen Studio · Portrait & wedding photography in Lopez Quezon')
 
 @section('content')
     <section class="hero">
@@ -10,7 +10,7 @@
                     <div class="eyebrow mb-3">Portraits · Couples · Milestones</div>
                     <h1>Photographs that feel like <span class="font-serif" style="font-style: italic; color: #7f5d27;">you</span>.</h1>
                     <p class="lede">
-                        A daylight studio in Quezon City for the moments you want to keep exactly as they felt.
+                        A daylight studio in Lopez Quezon for the moments you want to keep exactly as they felt.
                         Browse a package, make it yours, and request a session — we handle the rest from there.
                     </p>
                     <div class="d-flex flex-wrap gap-2 mt-4">
@@ -43,7 +43,7 @@
                                 <span class="icon-tile"><i class="bi bi-sun"></i></span>
                                 <div>
                                     <strong>Daylight, all year round</strong>
-                                    <span>Natural light studio · 24 Mabini Street, QC</span>
+                                    <span>Natural light studio · Lopez Quezon</span>
                                 </div>
                             </div>
                             <div class="frame-badge">

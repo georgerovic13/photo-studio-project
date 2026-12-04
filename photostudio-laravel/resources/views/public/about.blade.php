@@ -22,7 +22,7 @@
             <div class="row g-4 g-lg-5 align-items-center">
                 <div class="col-lg-6">
                     <div class="package-cover cover-sage" style="aspect-ratio: 4/3.3; border-radius: 20px; border: 1px solid var(--ls-line);">
-                        <span class="cover-label">Est. 2016 · Quezon City</span>
+                        <span class="cover-label">Est. 2016 · Lopez Quezon</span>
                     </div>
                 </div>
                 <div class="col-lg-6">
