@@ -61,6 +61,9 @@
             <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.edit') }}">
                 <i class="bi bi-sliders2"></i> Studio settings
             </a>
+            <a class="nav-link {{ request()->routeIs('account.security') ? 'active' : '' }}" href="{{ route('account.security') }}">
+                <i class="bi bi-shield-lock"></i> Account security
+            </a>
         </div>
 
         <div class="sidebar-foot">

@@ -35,6 +35,16 @@
         </button>
     </form>
 
+    <div class="mt-3">
+        <button class="btn btn-outline-ink w-100" type="button" data-passkey-login>
+            <i class="bi bi-fingerprint"></i> Sign in with a passkey
+        </button>
+        <div class="alert alert-danger mt-3 mb-0" role="alert" data-passkey-error hidden></div>
+        <p class="small text-muted-ink text-center mt-2 mb-0" data-passkey-unsupported hidden>
+            Passkeys are not supported in this browser.
+        </p>
+    </div>
+
     <div class="auth-divider">New to the studio?</div>
 
     <div class="text-center">

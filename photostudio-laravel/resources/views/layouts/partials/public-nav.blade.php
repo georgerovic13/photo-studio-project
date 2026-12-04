@@ -96,10 +96,12 @@
                             @if (auth()->user()->isAdmin())
                                 <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Studio dashboard</a></li>
                                 <li><a class="dropdown-item" href="{{ route('admin.bookings.index') }}"><i class="bi bi-calendar2-week"></i> Bookings</a></li>
+                                <li><a class="dropdown-item" href="{{ route('account.security') }}"><i class="bi bi-shield-lock"></i> Account security</a></li>
                             @else
                                 <li><a class="dropdown-item" href="{{ route('client.dashboard') }}"><i class="bi bi-grid-1x2"></i> My dashboard</a></li>
                                 <li><a class="dropdown-item" href="{{ route('client.bookings.index') }}"><i class="bi bi-calendar2-week"></i> My bookings</a></li>
                                 <li><a class="dropdown-item" href="{{ route('client.profile.edit') }}"><i class="bi bi-person"></i> Profile</a></li>
+                                <li><a class="dropdown-item" href="{{ route('account.security') }}"><i class="bi bi-shield-lock"></i> Account security</a></li>
                             @endif
                             <li><hr class="dropdown-divider"></li>
                             <li>

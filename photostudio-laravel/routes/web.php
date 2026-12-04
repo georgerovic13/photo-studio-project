@@ -24,11 +24,6 @@ Route::get('/contact', [PublicPages\ContactController::class, 'index'])->name('c
 |--------------------------------------------------------------------------
 */
 Route::middleware('guest')->group(function () {
-    Route::get('/login', [Auth\AuthenticatedSessionController::class, 'create'])->name('login');
-    Route::post('/login', [Auth\AuthenticatedSessionController::class, 'store'])
-        ->middleware('throttle:login')
-        ->name('login.store');
-
     Route::get('/register', [Auth\RegisteredUserController::class, 'create'])->name('register');
     Route::post('/register', [Auth\RegisteredUserController::class, 'store'])->name('register.store');
 
@@ -40,16 +35,16 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [Auth\NewPasswordController::class, 'store'])->name('password.store');
 });
 
-Route::post('/logout', [Auth\AuthenticatedSessionController::class, 'destroy'])
-    ->middleware('auth')
-    ->name('logout');
-
 /*
 |--------------------------------------------------------------------------
 | Authenticated area
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/account/security', Auth\SecurityController::class)
+        ->middleware('password.confirm')
+        ->name('account.security');
+
     Route::get('/availability', [Client\BookingController::class, 'availability'])
         ->middleware('throttle:booking-api')
         ->name('availability');

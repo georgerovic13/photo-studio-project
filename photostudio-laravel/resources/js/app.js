@@ -11,3 +11,15 @@ if (document.getElementById('bookingWizard')) {
 if (document.getElementById('studioCalendar')) {
     import('./calendar');
 }
+
+if (document.querySelector('[data-passkey-login], [data-passkey-register]')) {
+    import('./passkeys');
+}
+
+if (document.querySelector('[data-two-factor-setup], [data-recovery-codes]')) {
+    import('./account-security');
+}
+
+if (document.querySelector('[data-two-factor-toggle]')) {
+    import('./two-factor-challenge');
+}
