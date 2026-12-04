@@ -5,7 +5,7 @@
 
     <title>@yield('title', 'Lumen Studio · Photography bookings')</title>
 
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2323211d'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' fill='%23f4e8d4' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+    <link rel="icon" href="{{ asset('lumen-studio-logo.webp') }}" type="image/webp">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

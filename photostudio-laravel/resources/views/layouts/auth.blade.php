@@ -8,7 +8,7 @@
 <div class="auth-page">
     <aside class="auth-aside">
         <a href="{{ route('home') }}" class="d-inline-flex align-items-center gap-2 text-decoration-none" style="color:#f5ede0;">
-            <span style="width:40px;height:40px;border-radius:12px;background:#f3e8d7;color:#23211d;display:inline-grid;place-items:center;font-family:'Fraunces',Georgia,serif;font-size:1.2rem;font-weight:600;">L</span>
+            <img class="brand-logo" src="{{ asset('lumen-studio-logo-dark-bg.webp') }}" alt="" aria-hidden="true">
             <span style="font-family:'Fraunces',Georgia,serif;font-size:1.2rem;font-weight:600;">Lumen Studio</span>
         </a>
 
@@ -32,7 +32,7 @@
     <div class="auth-main">
         <div class="auth-card">
             <a href="{{ route('home') }}" class="auth-brand">
-                <span class="brand-mark" style="width:36px;height:36px;border-radius:10px;background:#23211d;color:#f4e8d4;display:inline-grid;place-items:center;font-family:Georgia,serif;">L</span>
+                <img class="brand-logo" src="{{ asset('lumen-studio-logo.webp') }}" alt="" aria-hidden="true">
                 Lumen Studio
             </a>
 

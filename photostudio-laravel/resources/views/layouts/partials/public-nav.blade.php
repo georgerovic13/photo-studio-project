@@ -1,7 +1,7 @@
 <header class="public-navbar sticky-top">
     <nav class="navbar navbar-expand-lg container-wide py-2">
         <a class="navbar-brand" href="{{ route('home') }}">
-            <span class="brand-mark">L</span>
+            <img class="brand-logo" src="{{ asset('lumen-studio-logo.webp') }}" alt="" aria-hidden="true">
             <span>
                 Lumen Studio
                 <span class="brand-sub">Photography &amp; Portraits</span>

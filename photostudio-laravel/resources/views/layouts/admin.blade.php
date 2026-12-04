@@ -10,7 +10,7 @@
         <div class="sidebar-head">
             <a class="navbar-brand" href="{{ route('admin.dashboard') }}" id="adminSidebarLabel">
                 <span class="d-flex align-items-center gap-2">
-                    <span class="brand-mark" style="width:34px;height:34px;border-radius:9px;display:inline-grid;place-items:center;font-family:'Fraunces',Georgia,serif;font-size:1rem;">L</span>
+                    <img class="brand-logo" src="{{ asset('lumen-studio-logo.webp') }}" alt="" aria-hidden="true">
                     <span>
                         Lumen Studio
                         <span class="brand-sub">Studio manager</span>

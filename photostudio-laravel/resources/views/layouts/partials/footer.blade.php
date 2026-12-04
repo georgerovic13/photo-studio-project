@@ -5,7 +5,7 @@
         <div class="row g-4">
             <div class="col-lg-4">
                 <div class="footer-brand mb-3">
-                    <span class="brand-mark" style="width:34px;height:34px;border-radius:9px;background:#f0e3ce;color:#1f1d19;display:inline-grid;place-items:center;font-weight:600;">L</span>
+                    <img class="brand-logo" src="{{ asset('lumen-studio-logo-dark-bg.webp') }}" alt="" aria-hidden="true">
                     {{ $studio['studio_name'] }}
                 </div>
                 <p class="small mb-3" style="max-width:330px;color:#a49b8c;">
