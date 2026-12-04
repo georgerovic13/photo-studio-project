@@ -35,11 +35,10 @@ class BookingService
 
         $date = Carbon::parse($data['session_date'])->startOfDay();
         $startTime = $this->normaliseTime($data['start_time']);
-        $this->schedule->assertAvailable($date, $startTime, $quote['duration_minutes']);
-
-        $settings = StudioSetting::values();
-
         $booking = DB::transaction(function () use ($client, $data, $type, $package, $quote, $date, $startTime) {
+            $this->schedule->lockBookingSchedule();
+            $this->schedule->assertAvailable($date, $startTime, $quote['duration_minutes']);
+
             $booking = Booking::create([
                 'booking_reference' => $this->generateReference(),
                 'client_id' => $client->id,
@@ -64,7 +63,7 @@ class BookingService
             }
 
             return $booking;
-        });
+        }, attempts: 5);
 
         return $booking->fresh(['lineItems.service', 'package', 'client']);
     }
@@ -73,6 +72,8 @@ class BookingService
     {
         try {
             $booking = DB::transaction(function () use ($booking, $admin) {
+                $this->schedule->lockBookingSchedule();
+
                 /** @var Booking $locked */
                 $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
@@ -96,7 +97,7 @@ class BookingService
                 ]);
 
                 return $locked;
-            });
+            }, attempts: 5);
         } catch (QueryException $exception) {
             if ($this->isExclusionViolation($exception)) {
                 throw ValidationException::withMessages([
@@ -142,11 +143,12 @@ class BookingService
 
         $newDate = Carbon::parse($date)->startOfDay();
         $startTime = $this->normaliseTime($startTime);
-        $this->schedule->assertAvailable($newDate, $startTime, $booking->duration_minutes, $booking->id);
         $previousSession = null;
 
         try {
             DB::transaction(function () use ($booking, $newDate, $startTime, &$previousSession) {
+                $this->schedule->lockBookingSchedule();
+
                 /** @var Booking $locked */
                 $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->firstOrFail();
 
@@ -165,7 +167,7 @@ class BookingService
                     'end_time' => $this->schedule->endTime($startTime, $locked->duration_minutes),
                     'status' => $locked->status === BookingStatus::Approved ? BookingStatus::Approved : BookingStatus::Pending,
                 ]);
-            });
+            }, attempts: 5);
         } catch (QueryException $exception) {
             if ($this->isExclusionViolation($exception)) {
                 throw ValidationException::withMessages([

@@ -3,15 +3,46 @@
 namespace App\Services;
 
 use App\Enums\BookingStatus;
-use App\Enums\PaymentStatus;
 use App\Models\Booking;
 use App\Models\ScheduleBlock;
 use App\Models\StudioSetting;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use LogicException;
 
 class ScheduleService
 {
+    /**
+     * Serialize booking writes while the availability check and booking change run.
+     */
+    public function lockBookingSchedule(): void
+    {
+        $connection = DB::connection();
+
+        if ($connection->getDriverName() === 'sqlite') {
+            $connection->statement('PRAGMA busy_timeout = 5000');
+            $locked = $connection->table('studio_settings')
+                ->where('key', 'cleanup_buffer_minutes')
+                ->update(['value' => DB::raw('value')]);
+
+            if ($locked === 0) {
+                throw new LogicException('Studio settings must be seeded before booking schedules can be locked.');
+            }
+
+            return;
+        }
+
+        $locked = StudioSetting::query()
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->first();
+
+        if (! $locked) {
+            throw new LogicException('Studio settings must be seeded before booking schedules can be locked.');
+        }
+    }
+
     /**
      * Validate a proposed session slot.
      *
@@ -71,11 +102,7 @@ class ScheduleService
 
         $overlappingBookings = Booking::query()
             ->whereDate('session_date', $date->toDateString())
-            ->whereIn('status', [
-                BookingStatus::Approved->value,
-                BookingStatus::Pending->value,
-                BookingStatus::Quoted->value,
-            ])
+            ->whereIn('status', BookingStatus::activeValues())
             ->when($excludeBookingId, fn ($query) => $query->whereKeyNot($excludeBookingId))
             ->get(['id', 'status', 'start_time', 'end_time'])
             ->filter(function ($booking) use ($startMinutes, $endWithBuffer, $buffer) {
@@ -147,11 +174,7 @@ class ScheduleService
 
         $bookings = Booking::query()
             ->whereDate('session_date', $date->toDateString())
-            ->whereIn('status', [
-                BookingStatus::Approved->value,
-                BookingStatus::Pending->value,
-                BookingStatus::Quoted->value,
-            ])
+            ->whereIn('status', BookingStatus::activeValues())
             ->when($excludeBookingId, fn ($query) => $query->whereKeyNot($excludeBookingId))
             ->get(['start_time', 'end_time'])
             ->map(fn ($b) => [

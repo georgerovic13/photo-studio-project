@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Enums\BookingStatus;
+use App\Enums\BookingType;
 use App\Models\Booking;
 use App\Models\Package;
 use App\Models\ScheduleBlock;
@@ -122,7 +123,7 @@ class ScheduleServiceTest extends TestCase
             'booking_reference' => 'PS-'.date('Ymd', $date->timestamp).'-9999',
             'client_id' => $client->id,
             'package_id' => $package->id,
-            'booking_type' => \App\Enums\BookingType::AsIs,
+            'booking_type' => BookingType::AsIs,
             'session_date' => $date->toDateString(),
             'start_time' => '10:00:00',
             'end_time' => '12:00:00',
@@ -138,6 +139,45 @@ class ScheduleServiceTest extends TestCase
 
         $this->assertFalse($check['ok']);
         $this->assertStringContainsString('overlaps an approved session', $check['message']);
+    }
+
+    public function test_rejects_slots_occupied_by_pending_and_quoted_bookings(): void
+    {
+        $date = Carbon::today()->addDays(7);
+        while ($date->dayOfWeek === 0) {
+            $date->addDay();
+        }
+
+        $client = User::factory()->create();
+        $package = Package::factory()->create(['duration_minutes' => 60]);
+
+        foreach ([
+            ['reference' => 'PENDING1', 'status' => BookingStatus::Pending, 'start' => '10:00:00'],
+            ['reference' => 'QUOTED01', 'status' => BookingStatus::Quoted, 'start' => '12:00:00'],
+        ] as $booking) {
+            Booking::create([
+                'booking_reference' => 'PS-'.date('Ymd', $date->timestamp).'-'.$booking['reference'],
+                'client_id' => $client->id,
+                'package_id' => $package->id,
+                'booking_type' => BookingType::AsIs,
+                'session_date' => $date->toDateString(),
+                'start_time' => $booking['start'],
+                'end_time' => Carbon::parse($booking['start'])->addHour()->format('H:i:s'),
+                'duration_minutes' => 60,
+                'subtotal' => 2500.00,
+                'total_amount' => 2500.00,
+                'downpayment_required' => 750.00,
+                'status' => $booking['status'],
+            ]);
+        }
+
+        $slots = collect($this->schedule->slotsForDate($date, 60)['slots'])->keyBy('time');
+
+        $this->assertFalse($this->schedule->check($date, '10:00', 60)['ok']);
+        $this->assertFalse($this->schedule->check($date, '12:00', 60)['ok']);
+        $this->assertFalse($slots['10:00']['available']);
+        $this->assertFalse($slots['12:00']['available']);
+        $this->assertTrue($slots['13:30']['available']);
     }
 
     public function test_accepts_valid_open_slot(): void
@@ -168,7 +208,7 @@ class ScheduleServiceTest extends TestCase
             'booking_reference' => 'PS-'.date('Ymd', $date->timestamp).'-BUFFER1',
             'client_id' => $client->id,
             'package_id' => $package->id,
-            'booking_type' => \App\Enums\BookingType::AsIs,
+            'booking_type' => BookingType::AsIs,
             'session_date' => $date->toDateString(),
             'start_time' => '09:00:00',
             'end_time' => '10:00:00',

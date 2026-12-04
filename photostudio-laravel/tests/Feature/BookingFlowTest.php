@@ -118,6 +118,36 @@ class BookingFlowTest extends TestCase
         $this->assertEquals('2500.00', $line->line_total);
     }
 
+    public function test_client_cannot_book_a_slot_reserved_by_an_existing_booking(): void
+    {
+        $package = Package::factory()->create([
+            'duration_minutes' => 60,
+            'is_active' => true,
+        ]);
+        $extra = Service::factory()->create([
+            'duration_minutes' => 45,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->client)->post(route('client.bookings.store'), [
+            'booking_type' => BookingType::AsIs->value,
+            'package_id' => $package->id,
+            'session_date' => $this->validDate->format('Y-m-d'),
+            'start_time' => '10:00',
+        ])->assertSessionHasNoErrors();
+
+        $response = $this->actingAs($this->client)->post(route('client.bookings.store'), [
+            'booking_type' => BookingType::Custom->value,
+            'package_id' => $package->id,
+            'services' => [$extra->id => 1],
+            'session_date' => $this->validDate->format('Y-m-d'),
+            'start_time' => '10:30',
+        ]);
+
+        $response->assertSessionHasErrors('start_time');
+        $this->assertDatabaseCount('bookings', 1);
+    }
+
     public function test_client_can_create_build_your_own_booking(): void
     {
         $service1 = Service::factory()->create([

@@ -79,6 +79,7 @@ class PricingServiceTest extends TestCase
             'name' => 'Extra Studio Hour',
             'price' => 2000.00,
             'duration_minutes' => 60,
+            'max_quantity' => 2,
             'is_active' => true,
         ]);
 

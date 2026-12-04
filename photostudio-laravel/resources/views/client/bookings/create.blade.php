@@ -40,9 +40,9 @@
                     </button>
                 </div>
 
-                <div id="wizardError" class="alert alert-danger d-none" role="alert">
+                <div id="wizardError" class="alert alert-danger @if (! $errors->any()) d-none @endif" role="alert">
                     <i class="bi bi-exclamation-octagon-fill"></i>
-                    <div></div>
+                    <div>{{ $errors->first() }}</div>
                 </div>
 
                 <form id="bookingForm" method="POST" action="{{ route('client.bookings.store') }}" data-loading>
@@ -125,7 +125,10 @@
                                         <div class="service-picker-row">
                                             <div class="service-info">
                                                 <div class="service-name">{{ $service->name }}</div>
-                                                <div class="service-meta">{{ $service->category }} · {{ $service->formatted_duration }}</div>
+                                                <div class="service-meta">
+                                                    {{ $service->category }} ·
+                                                    {{ $service->duration_minutes > 0 ? '+'.format_duration($service->duration_minutes) : 'No added time' }}
+                                                </div>
                                             </div>
                                             <div class="service-cost">{{ $service->formatted_price }}</div>
                                             <div class="qty-stepper">
@@ -142,7 +145,7 @@
                         {{-- Step 3 --}}
                         <section class="wizard-pane" data-pane="3" hidden>
                             <h2>Pick a date and time.</h2>
-                            <p class="pane-lede">Availability is checked live against approved sessions and studio blocks.</p>
+                            <p class="pane-lede">Availability is checked live against active bookings and studio blocks.</p>
 
                             <div class="row g-4">
                                 <div class="col-md-5">
@@ -183,7 +186,7 @@
                                 <div class="review-row"><span class="label">Add-ons</span><span class="value"><ul class="list-unstyled mb-0" id="reviewServices"></ul></span></div>
                                 <div class="review-row"><span class="label">Duration</span><span class="value" id="reviewDuration">—</span></div>
                                 <div class="review-row"><span class="label">Date</span><span class="value" id="reviewDate">—</span></div>
-                                <div class="review-row"><span class="label">Start time</span><span class="value" id="reviewTime">—</span></div>
+                                <div class="review-row"><span class="label">Session time</span><span class="value" id="reviewTime">—</span></div>
                                 <div class="review-row"><span class="label">Estimated total</span><span class="value" id="reviewTotal">—</span></div>
                                 <div class="review-row"><span class="label">Downpayment</span><span class="value" id="reviewDownpayment">—</span></div>
                             </div>
@@ -253,6 +256,10 @@
                     <div class="estimate-line mt-1">
                         <span>Duration</span>
                         <span id="estDuration">—</span>
+                    </div>
+                    <div class="estimate-line">
+                        <span>Session time</span>
+                        <span id="estSessionTime">Choose a start time</span>
                     </div>
                     <div class="estimate-line">
                         <span>Subtotal</span>

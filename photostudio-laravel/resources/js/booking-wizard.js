@@ -46,6 +46,7 @@ function initBookingWizard(root) {
         packageName: document.getElementById('estPackage'),
         servicesList: document.getElementById('estServices'),
         duration: document.getElementById('estDuration'),
+        sessionTime: document.getElementById('estSessionTime'),
         subtotal: document.getElementById('estSubtotal'),
         total: document.getElementById('estTotal'),
         downpayment: document.getElementById('estDownpayment'),
@@ -68,11 +69,12 @@ function initBookingWizard(root) {
         date: sessionDateInput.value || '',
         time: startTimeInput.value || '',
         slotsKey: '',
-        loading: false,
     };
 
     let flatpickrInstance = null;
     let slotTimer = null;
+    let availabilityRequest = null;
+    let availabilityRequestId = 0;
 
     const money = (value) =>
         '₱' + Number(value).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -121,8 +123,9 @@ function initBookingWizard(root) {
                 if (!service) return;
                 const line = Number(service.price) * quantity;
                 subtotal += line;
-                duration += Number(service.duration) * quantity;
-                lines.push({ name: service.name, quantity, line });
+                const addedDuration = Number(service.duration) * quantity;
+                duration += addedDuration;
+                lines.push({ name: service.name, quantity, line, duration: addedDuration });
             });
         }
 
@@ -162,7 +165,10 @@ function initBookingWizard(root) {
             current.lines.forEach((line) => {
                 const li = document.createElement('li');
                 const label = document.createElement('span');
-                label.textContent = `${line.quantity} × ${line.name}`;
+                const addedTime = line.duration > 0
+                    ? ` · +${durationLabel(line.duration)}`
+                    : ' · No added time';
+                label.textContent = `${line.quantity} × ${line.name}${addedTime}`;
                 const amount = document.createElement('span');
                 amount.textContent = money(line.line);
                 li.append(label, amount);
@@ -171,6 +177,9 @@ function initBookingWizard(root) {
         }
 
         estimate.duration.textContent = `${durationLabel(current.duration)} (${current.duration} min)`;
+        estimate.sessionTime.textContent = state.time
+            ? `${formatTime(state.time)} – ${formatTime(endTime(state.time, current.duration))}`
+            : 'Choose a start time';
         estimate.subtotal.textContent = money(current.subtotal);
         estimate.total.textContent = money(current.total);
         estimate.downpayment.textContent = money(Math.ceil((current.total * settings.downpayment) / 100));
@@ -219,7 +228,7 @@ function initBookingWizard(root) {
         }
 
         review.time.textContent = state.time
-            ? formatTime(state.time)
+            ? `${formatTime(state.time)} – ${formatTime(endTime(state.time, current.duration))}`
             : 'Choose a start time';
         review.total.textContent = money(current.total);
         review.downpayment.textContent = money(Math.ceil((current.total * settings.downpayment) / 100));
@@ -230,6 +239,12 @@ function initBookingWizard(root) {
         const period = hour >= 12 ? 'PM' : 'AM';
         const displayHour = hour % 12 || 12;
         return `${displayHour}:${String(minute || 0).padStart(2, '0')} ${period}`;
+    };
+
+    const endTime = (startTime, duration) => {
+        const [hour, minute] = String(startTime).split(':').map(Number);
+        const totalMinutes = hour * 60 + minute + Number(duration);
+        return `${String(Math.floor(totalMinutes / 60)).padStart(2, '0')}:${String(totalMinutes % 60).padStart(2, '0')}`;
     };
 
     const updateStepper = () => {
@@ -418,28 +433,44 @@ function initBookingWizard(root) {
 
     const renderSlots = (payload) => {
         slotGrid.innerHTML = '';
+        const selectedUnavailable = Boolean(
+            state.time && !payload.slots?.some((slot) => slot.time === state.time && slot.available)
+        );
+
+        if (selectedUnavailable) {
+            state.time = '';
+            startTimeInput.value = '';
+            if (selectedSlotLabel) selectedSlotLabel.textContent = '';
+        }
 
         if (!payload.slots || payload.slots.length === 0) {
-            slotMessage.textContent = payload.message || 'No slots are available for this date.';
+            slotMessage.textContent = selectedUnavailable
+                ? 'Your selected start time is no longer available. Choose another date or time.'
+                : (payload.message || 'No slots are available for this date.');
             slotMessage.classList.remove('d-none');
             return;
         }
 
-        slotMessage.classList.add('d-none');
         payload.slots.forEach((slot) => slotGrid.appendChild(slotButton(slot)));
 
-        if (state.time && !payload.slots.some((slot) => slot.time === state.time && slot.available)) {
-            state.time = '';
-            startTimeInput.value = '';
-            if (selectedSlotLabel) selectedSlotLabel.textContent = '';
+        if (selectedUnavailable) {
+            slotMessage.textContent = 'Your selected start time is no longer available. Choose another time.';
+            slotMessage.classList.remove('d-none');
+        } else {
+            slotMessage.classList.add('d-none');
         }
     };
 
     const loadSlots = async () => {
         if (!state.date) {
+            availabilityRequest?.abort();
+            availabilityRequest = null;
+            availabilityRequestId++;
+            state.slotsKey = '';
             slotGrid.innerHTML = '';
             slotMessage.textContent = 'Pick a date to see available start times.';
             slotMessage.classList.remove('d-none');
+            slotLoading.classList.add('d-none');
             return;
         }
 
@@ -447,10 +478,12 @@ function initBookingWizard(root) {
         const duration = Math.max(30, current.duration || 60);
         const key = `${state.date}:${duration}`;
 
-        if (state.loading) return;
         if (state.slotsKey === key && slotGrid.children.length > 0) return;
 
-        state.loading = true;
+        availabilityRequest?.abort();
+        const requestId = ++availabilityRequestId;
+        const controller = new AbortController();
+        availabilityRequest = controller;
         slotLoading.classList.remove('d-none');
         slotMessage.classList.add('d-none');
 
@@ -462,20 +495,25 @@ function initBookingWizard(root) {
             const response = await fetch(url, {
                 headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
+                signal: controller.signal,
             });
 
             if (!response.ok) throw new Error('Availability could not be loaded.');
 
             const payload = await response.json();
+            if (requestId !== availabilityRequestId) return;
             state.slotsKey = key;
             renderSlots(payload);
         } catch (error) {
+            if (error.name === 'AbortError' || requestId !== availabilityRequestId) return;
             slotGrid.innerHTML = '';
             slotMessage.textContent = 'We could not load availability. Please try again.';
             slotMessage.classList.remove('d-none');
         } finally {
-            state.loading = false;
-            slotLoading.classList.add('d-none');
+            if (requestId === availabilityRequestId) {
+                availabilityRequest = null;
+                slotLoading.classList.add('d-none');
+            }
         }
     };
 
