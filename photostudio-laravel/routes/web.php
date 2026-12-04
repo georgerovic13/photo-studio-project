@@ -41,10 +41,6 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'active'])->group(function () {
-    Route::get('/account/security', Auth\SecurityController::class)
-        ->middleware('password.confirm')
-        ->name('account.security');
-
     Route::get('/availability', [Client\BookingController::class, 'availability'])
         ->middleware('throttle:booking-api')
         ->name('availability');
@@ -120,6 +116,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         Route::get('/settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+        Route::put('/settings/password', [Admin\SettingController::class, 'updatePassword'])->name('settings.password');
     });
 });
 

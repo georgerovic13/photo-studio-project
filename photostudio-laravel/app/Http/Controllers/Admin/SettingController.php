@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\ChangeAdminPasswordRequest;
 use App\Http\Requests\UpdateStudioSettingsRequest;
 use App\Models\StudioSetting;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class SettingController
@@ -45,5 +47,14 @@ class SettingController
         StudioSetting::put('available_days', $days);
 
         return back()->with('success', 'Studio settings saved. Availability rules are live immediately.');
+    }
+
+    public function updatePassword(ChangeAdminPasswordRequest $request): RedirectResponse
+    {
+        $request->user()->update([
+            'password' => Hash::make($request->validated('password')),
+        ]);
+
+        return redirect()->route('admin.settings.edit')->with('success', 'Password changed successfully.');
     }
 }

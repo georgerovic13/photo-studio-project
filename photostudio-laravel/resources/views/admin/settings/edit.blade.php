@@ -169,6 +169,46 @@
                 </button>
             </div>
         </form>
+
+            <form method="POST" action="{{ route('admin.settings.password') }}" data-loading data-loading-label="Saving changes…">
+                @csrf
+                @method('PUT')
+
+                <div class="card card-clean mb-4">
+                    <div class="card-header bg-transparent py-3">
+                        <h5 class="card-title mb-0 fw-semibold">Change Password</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="small text-muted-ink mb-4">Enter your current password, then choose a new password with at least 12 characters, mixed case, a number, and a symbol.</p>
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label" for="current_password">Current Password</label>
+                                <x-password-input id="current_password" name="current_password" autocomplete="current-password" required>
+                                    @error('current_password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                </x-password-input>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="password">New Password</label>
+                                <x-password-input id="password" name="password" autocomplete="new-password" minlength="12" required>
+                                    @error('password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+                                </x-password-input>
+                            </div>
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label" for="password_confirmation">Confirm New Password</label>
+                                <x-password-input id="password_confirmation" name="password_confirmation" autocomplete="new-password" minlength="12" required />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-end py-3">
+                        <button type="submit" class="btn btn-primary px-5 py-2">
+                            <i class="bi bi-check2-circle me-1"></i> Save Changes
+                        </button>
+                    </div>
+                </div>
+            </form>
     </div>
 </div>
 @endsection

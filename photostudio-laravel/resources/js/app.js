@@ -12,12 +12,8 @@ if (document.getElementById('studioCalendar')) {
     import('./calendar');
 }
 
-if (document.querySelector('[data-passkey-login], [data-passkey-register]')) {
+if (document.querySelector('[data-passkey-login]')) {
     import('./passkeys');
-}
-
-if (document.querySelector('[data-two-factor-setup], [data-recovery-codes]')) {
-    import('./account-security');
 }
 
 if (document.querySelector('[data-two-factor-toggle]')) {

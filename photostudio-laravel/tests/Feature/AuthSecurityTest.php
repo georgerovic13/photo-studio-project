@@ -57,19 +57,26 @@ class AuthSecurityTest extends TestCase
         $this->assertFalse(Passkeys::allowsLogin(request(), $passkey));
     }
 
-    public function test_security_settings_require_password_confirmation(): void
+    public function test_account_security_page_and_navigation_are_removed(): void
     {
-        $user = User::factory()->create();
+        $this->get('/account/security')->assertNotFound();
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Account security');
 
-        $this->actingAs($user)
-            ->get(route('account.security'))
-            ->assertRedirect(route('password.confirm'));
+        $client = User::factory()->create();
+        $this->actingAs($client)
+            ->get(route('client.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Account security')
+            ->assertDontSee('href="/account/security"', false);
 
-        $this->post(route('password.confirm.store'), [
-            'password' => 'password',
-        ])->assertRedirect(route('account.security'));
-
-        $this->get(route('account.security'))->assertOk();
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('Account security')
+            ->assertDontSee('href="/account/security"', false);
     }
 
     public function test_login_response_routes_admins_to_the_admin_dashboard(): void

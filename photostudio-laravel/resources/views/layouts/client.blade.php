@@ -21,9 +21,6 @@
         <a class="{{ request()->routeIs('client.profile.*') ? 'active' : '' }}" href="{{ route('client.profile.edit') }}">
             <i class="bi bi-person"></i> Profile
         </a>
-        <a class="{{ request()->routeIs('account.security') ? 'active' : '' }}" href="{{ route('account.security') }}">
-            <i class="bi bi-shield-lock"></i> Security
-        </a>
     </div>
 </div>
 
