@@ -21,7 +21,8 @@
         <div class="container-wide">
             <div class="row g-4 g-lg-5 align-items-center">
                 <div class="col-lg-6">
-                    <div class="package-cover cover-sage" style="aspect-ratio: 4/3.3; border-radius: 20px; border: 1px solid var(--ls-line);">
+                    <div class="package-cover cover-sage about-photo-frame">
+                        <img src="{{ asset('images/about-studio.jpg') }}" alt="Lumen Studio team reviewing photographs together" fetchpriority="high">
                         <span class="cover-label">Est. 2016 · Lopez Quezon</span>
                     </div>
                 </div>

@@ -39,6 +39,12 @@
                 <div class="col-lg-6">
                     <div class="hero-visual">
                         <div class="frame">
+                            <img
+                                class="frame-photo"
+                                src="{{ asset('images/studio-hero.jpg') }}"
+                                alt="Lumen Studio portrait photography setup"
+                                fetchpriority="high"
+                            >
                             <div class="frame-caption">
                                 <span class="icon-tile"><i class="bi bi-sun"></i></span>
                                 <div>

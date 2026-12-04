@@ -3,12 +3,39 @@
 @php
     $covers = ['', 'cover-sage', 'cover-ink', 'cover-rose'];
     $coverClass = $covers[((int) $variant) % count($covers)];
+    $packagePhotos = [
+        'essential-portrait-session' => [
+            'file' => 'essential-portrait.webp',
+            'alt' => 'Professional Filipino portrait in a softly lit cream photography studio.',
+        ],
+        'couples-pre-nup-session' => [
+            'file' => 'couples-pre-nup.webp',
+            'alt' => 'Filipino couple sharing a relaxed, romantic moment outdoors at golden hour.',
+        ],
+        'family-milestone-studio' => [
+            'file' => 'family-milestone.webp',
+            'alt' => 'Filipino family sharing a warm smile in an elegant studio portrait.',
+        ],
+        'intimate-wedding-coverage' => [
+            'file' => 'intimate-wedding.webp',
+            'alt' => 'Filipino bride and groom in an intimate wedding portrait with natural light.',
+        ],
+        'vintage-studio-legacy-archived' => [
+            'file' => 'vintage-studio-legacy.webp',
+            'alt' => 'Timeless Filipino studio portrait in vintage-inspired warm sepia tones.',
+        ],
+    ];
+    $packagePhoto = $packagePhotos[$package->slug] ?? null;
+    $coverUrl = $packagePhoto
+        ? asset('images/packages/'.$packagePhoto['file'])
+        : ($package->cover_image ? $package->cover_url : null);
+    $coverAlt = $packagePhoto['alt'] ?? $package->name;
 @endphp
 
 <article class="package-card">
     <div class="package-cover {{ $coverClass }}">
-        @if ($package->cover_image)
-            <img src="{{ $package->cover_url }}" alt="{{ $package->name }}" loading="lazy">
+        @if ($coverUrl)
+            <img src="{{ $coverUrl }}" alt="{{ $coverAlt }}" loading="lazy" decoding="async">
         @endif
         <span class="cover-label">{{ $package->services->count() }} {{ \Illuminate\Support\Str::plural('inclusion', $package->services->count()) }}</span>
     </div>

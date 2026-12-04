@@ -32,6 +32,55 @@ class PublicPackageSortTest extends TestCase
         ]);
     }
 
+    public function test_package_catalog_uses_the_matching_optimized_photography_assets(): void
+    {
+        $photos = [
+            'essential-portrait-session' => [
+                'name' => 'Essential Portrait Session',
+                'file' => 'essential-portrait.webp',
+                'alt' => 'Professional Filipino portrait in a softly lit cream photography studio.',
+            ],
+            'couples-pre-nup-session' => [
+                'name' => 'Couples & Pre-Nup Session',
+                'file' => 'couples-pre-nup.webp',
+                'alt' => 'Filipino couple sharing a relaxed, romantic moment outdoors at golden hour.',
+            ],
+            'family-milestone-studio' => [
+                'name' => 'Family & Milestone Studio',
+                'file' => 'family-milestone.webp',
+                'alt' => 'Filipino family sharing a warm smile in an elegant studio portrait.',
+            ],
+            'intimate-wedding-coverage' => [
+                'name' => 'Intimate Wedding & Civil Rite Coverage',
+                'file' => 'intimate-wedding.webp',
+                'alt' => 'Filipino bride and groom in an intimate wedding portrait with natural light.',
+            ],
+            'vintage-studio-legacy-archived' => [
+                'name' => 'Vintage Studio Legacy',
+                'file' => 'vintage-studio-legacy.webp',
+                'alt' => 'Timeless Filipino studio portrait in vintage-inspired warm sepia tones.',
+            ],
+        ];
+
+        foreach ($photos as $slug => $photo) {
+            Package::factory()->create([
+                'name' => $photo['name'],
+                'slug' => $slug,
+                'is_active' => true,
+                'is_archived' => false,
+            ]);
+        }
+
+        $response = $this->get(route('packages.index'));
+
+        $response->assertOk();
+        foreach ($photos as $photo) {
+            $response->assertSee(asset('images/packages/'.$photo['file']), false);
+            $response->assertSee('alt="'.$photo['alt'].'"', false);
+            $this->assertFileExists(public_path('images/packages/'.$photo['file']));
+        }
+    }
+
     public function test_all_seven_sorting_options_and_tie_breakers_work_accurately(): void
     {
         $alpha = Package::factory()->create([

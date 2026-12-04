@@ -495,37 +495,17 @@ a {
         border-radius: 26px;
         overflow: hidden;
         aspect-ratio: 4 / 4.7;
-        background:
-            linear-gradient(160deg, rgba(35, 33, 29, 0.04), rgba(35, 33, 29, 0.45)),
-            radial-gradient(120% 90% at 30% 18%, #eee4d4 0%, #d9c6a7 42%, #a3855e 100%);
+        background: #d9c6a7;
         border: 1px solid rgba(35, 33, 29, 0.12);
         box-shadow: 0 32px 80px rgba(35, 33, 29, 0.2);
 
-        &::before {
-            content: "";
+        .frame-photo {
             position: absolute;
-            inset: 9% 12% 20%;
-            z-index: 0;
-            border: 1px solid rgba(255, 255, 255, 0.42);
-            border-radius: 8px;
-            background:
-                linear-gradient(90deg, transparent 49.5%, rgba(255, 255, 255, 0.24) 49.8% 50.2%, transparent 50.5%),
-                linear-gradient(0deg, transparent 54.5%, rgba(255, 255, 255, 0.24) 54.8% 55.2%, transparent 55.5%),
-                linear-gradient(145deg, rgba(255, 255, 255, 0.34), transparent 54%),
-                radial-gradient(100% 70% at 50% 100%, rgba(20, 18, 14, 0.48), transparent 72%);
-        }
-
-        &::after {
-            content: "L";
-            position: absolute;
-            inset: 50% auto auto 50%;
-            z-index: 1;
-            transform: translate(-50%, -58%);
-            font-family: $font-family-serif;
-            font-size: clamp(7rem, 15vw, 11rem);
-            line-height: 1;
-            color: rgba(250, 246, 238, 0.22);
-            letter-spacing: -0.04em;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
         }
     }
 
@@ -711,6 +691,19 @@ a {
         width: 100%;
         height: 100%;
         object-fit: cover;
+    }
+}
+
+.about-photo-frame {
+    aspect-ratio: 4 / 5;
+    max-width: 600px;
+    margin-inline: auto;
+    border: 1px solid var(--ls-line);
+    border-radius: 20px;
+
+    &::before,
+    &::after {
+        display: none;
     }
 }
 
