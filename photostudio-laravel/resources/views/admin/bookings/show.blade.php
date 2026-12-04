@@ -97,7 +97,7 @@
                 <h5 class="card-title mb-0 fw-semibold">Itemized Booking Breakdown</h5>
             </div>
             <div class="table-responsive">
-                <table class="table align-middle mb-0">
+                <table class="table align-middle mb-0 responsive-table">
                     <thead class="table-light">
                         <tr>
                             <th>Item / Service</th>
@@ -110,20 +110,20 @@
                     <tbody>
                         @if ($booking->package)
                             <tr>
-                                <td>
+                                <td data-label="Item / Service" data-mobile-order="key">
                                     <div class="fw-semibold text-dark">{{ $booking->package->name }}</div>
                                     <span class="badge bg-secondary-subtle text-secondary border">Base Package</span>
                                 </td>
-                                <td>{{ peso($booking->package->price) }}</td>
-                                <td class="text-center">1</td>
-                                <td class="text-center">{{ format_duration($booking->package->duration_minutes) }}</td>
-                                <td class="text-end fw-semibold">{{ peso($booking->package->price) }}</td>
+                                <td data-label="Unit Price" data-mobile-nowrap>{{ peso($booking->package->price) }}</td>
+                                <td class="text-center" data-label="Qty" data-mobile-nowrap>1</td>
+                                <td class="text-center" data-label="Duration" data-mobile-nowrap>{{ format_duration($booking->package->duration_minutes) }}</td>
+                                <td class="text-end fw-semibold" data-label="Line Total" data-mobile-nowrap>{{ peso($booking->package->price) }}</td>
                             </tr>
                         @endif
 
                         @forelse ($booking->lineItems as $item)
                             <tr>
-                                <td>
+                                <td data-label="Item / Service" data-mobile-order="key">
                                     <div class="fw-medium text-dark">{{ $item->service_name }}</div>
                                     @if ($item->is_package_inclusion)
                                         <span class="badge bg-success-subtle text-success border">Included in package</span>
@@ -131,42 +131,42 @@
                                         <span class="badge bg-primary-subtle text-primary border">Client add-on</span>
                                     @endif
                                 </td>
-                                <td>{{ peso($item->unit_price) }}</td>
-                                <td class="text-center">{{ $item->quantity }}</td>
-                                <td class="text-center">{{ $item->duration_minutes > 0 ? format_duration($item->duration_minutes * $item->quantity) : '—' }}</td>
-                                <td class="text-end fw-semibold">{{ peso($item->line_total) }}</td>
+                                <td data-label="Unit Price" data-mobile-nowrap>{{ peso($item->unit_price) }}</td>
+                                <td class="text-center" data-label="Qty" data-mobile-nowrap>{{ $item->quantity }}</td>
+                                <td class="text-center" data-label="Duration" data-mobile-nowrap>{{ $item->duration_minutes > 0 ? format_duration($item->duration_minutes * $item->quantity) : '—' }}</td>
+                                <td class="text-end fw-semibold" data-label="Line Total" data-mobile-nowrap>{{ peso($item->line_total) }}</td>
                             </tr>
                         @empty
                             @if (! $booking->package)
                                 <tr>
-                                    <td colspan="5" class="text-center py-3 text-muted">No line items recorded.</td>
+                                    <td colspan="5" data-label="" class="text-center py-3 text-muted">No line items recorded.</td>
                                 </tr>
                             @endif
                         @endforelse
 
                         @if ((float) $booking->custom_quote_amount > 0)
                             <tr class="table-info">
-                                <td colspan="4">
+                                <td colspan="4" data-label="Custom Admin Quotation">
                                     <div class="fw-semibold">Custom Admin Quotation</div>
                                     <small class="text-muted">Approved off-catalog service request</small>
                                 </td>
-                                <td class="text-end fw-semibold">{{ peso($booking->custom_quote_amount) }}</td>
+                                <td class="text-end fw-semibold" data-label="Amount" data-mobile-nowrap>{{ peso($booking->custom_quote_amount) }}</td>
                             </tr>
                         @endif
 
                         @if ((float) $booking->discount_amount > 0)
                             <tr class="table-warning">
-                                <td colspan="4">
+                                <td colspan="4" data-label="Admin Discount">
                                     <div class="fw-semibold">Admin Discount</div>
                                 </td>
-                                <td class="text-end fw-semibold text-danger">- {{ peso($booking->discount_amount) }}</td>
+                                <td class="text-end fw-semibold text-danger" data-label="Amount" data-mobile-nowrap>- {{ peso($booking->discount_amount) }}</td>
                             </tr>
                         @endif
                     </tbody>
                     <tfoot class="border-top">
                         <tr>
-                            <td colspan="4" class="text-end fw-bold fs-6">Total Amount:</td>
-                            <td class="text-end fw-bold fs-6 text-primary">{{ peso($booking->total_amount) }}</td>
+                            <td colspan="4" data-label="Total Amount" class="text-end fw-bold fs-6">Total Amount:</td>
+                            <td class="text-end fw-bold fs-6 text-primary" data-label="Amount" data-mobile-nowrap>{{ peso($booking->total_amount) }}</td>
                         </tr>
                     </tfoot>
                 </table>

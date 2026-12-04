@@ -79,7 +79,7 @@
                 <h5 class="card-title mb-0 fw-semibold">Booking History</h5>
             </div>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 responsive-table">
                     <thead class="table-light">
                         <tr>
                             <th>Reference</th>
@@ -93,25 +93,25 @@
                     <tbody>
                         @forelse ($client->bookings as $booking)
                             <tr>
-                                <td>
+                                <td data-label="Reference" data-mobile-order="key" data-mobile-wrap="reference">
                                     <a href="{{ route('admin.bookings.show', $booking) }}" class="fw-semibold text-dark text-decoration-none font-monospace">
                                         {{ $booking->booking_reference }}
                                     </a>
                                 </td>
-                                <td>
+                                <td data-label="Session Date &amp; Time" data-mobile-nowrap>
                                     <div class="fw-medium text-dark">{{ $booking->session_date->format('M j, Y') }}</div>
                                     <small class="text-muted">{{ $booking->start_label }} – {{ $booking->end_label }}</small>
                                 </td>
-                                <td>
+                                <td data-label="Package">
                                     <span class="small fw-medium">{{ $booking->package?->name ?? 'Build Your Own' }}</span>
                                 </td>
-                                <td>
+                                <td data-label="Amount" data-mobile-nowrap>
                                     <span class="fw-semibold">{{ peso($booking->total_amount) }}</span>
                                 </td>
-                                <td>
+                                <td data-label="Status" data-mobile-order="status">
                                     <x-status-badge :status="$booking->status" />
                                 </td>
-                                <td class="text-end">
+                                <td class="text-end" data-label="Actions" data-mobile-order="actions">
                                     <a href="{{ route('admin.bookings.show', $booking) }}" class="btn btn-outline-dark btn-sm">
                                         Details
                                     </a>
@@ -119,7 +119,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center py-5 text-muted">
+                                <td colspan="6" data-label="" class="text-center py-5 text-muted">
                                     No bookings found for this client.
                                 </td>
                             </tr>

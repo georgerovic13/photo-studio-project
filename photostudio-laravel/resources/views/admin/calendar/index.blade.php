@@ -29,10 +29,22 @@
                             <span style="display:inline-block;width:12px;height:12px;background:#a9a39a;border-radius:3px;"></span> Unavailable block
                         </span>
                     </div>
-                    <small class="text-muted">Click any date to add an unavailable period.</small>
+                    <small class="text-muted">
+                        <span class="calendar-click-hint-desktop">Click any date to add an unavailable period.</span>
+                        <span class="calendar-click-hint-mobile">Tap any date to view its sessions.</span>
+                    </small>
                 </div>
 
                 <div id="studioCalendar" data-events-url="{{ route('admin.calendar.events') }}" style="min-height: 650px;"></div>
+                <section id="calendarDayEvents" class="calendar-day-events" aria-live="polite" hidden>
+                    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                        <h6 id="calendarDayEventsTitle" class="mb-0 fw-semibold"></h6>
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-calendar-day-add-block>
+                            <i class="bi bi-calendar-x me-1"></i> Add unavailable block
+                        </button>
+                    </div>
+                    <ul id="calendarDayEventsList" class="list-unstyled d-grid gap-2 mb-0"></ul>
+                </section>
             </div>
         </div>
     </div>

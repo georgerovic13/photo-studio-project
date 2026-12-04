@@ -98,7 +98,7 @@
                     @php($currentInclusions = $package->services->pluck('pivot.included_quantity', 'id')->all())
 
                     <div class="table-responsive border rounded mb-4">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 responsive-table">
                             <thead class="table-light">
                                 <tr>
                                     <th>Service</th>
@@ -111,21 +111,21 @@
                                 @forelse ($services as $service)
                                     @php($currentQty = old('inclusions.'.$service->id, $currentInclusions[$service->id] ?? 0))
                                     <tr>
-                                        <td>
+                                        <td data-label="Service" data-mobile-order="key">
                                             <div class="fw-semibold">{{ $service->name }}</div>
                                             <div class="text-muted small">{{ $service->duration_minutes > 0 ? format_duration($service->duration_minutes) : 'No added time' }}</div>
                                         </td>
-                                        <td>
+                                        <td data-label="Category">
                                             <span class="badge bg-light text-dark border">{{ $service->category }}</span>
                                         </td>
-                                        <td>{{ $service->formatted_price }}</td>
-                                        <td>
+                                        <td data-label="Catalog Price" data-mobile-nowrap>{{ $service->formatted_price }}</td>
+                                        <td data-label="Included Quantity">
                                             <input type="number" name="inclusions[{{ $service->id }}]" min="0" max="{{ $service->max_quantity > 0 ? $service->max_quantity : 20 }}" class="form-control form-control-sm" value="{{ $currentQty }}">
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="text-center py-4 text-muted">
+                                        <td colspan="4" data-label="" class="text-center py-4 text-muted">
                                             No services found in catalog.
                                         </td>
                                     </tr>

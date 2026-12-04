@@ -11,7 +11,7 @@
 
 @section('content')
 <div class="d-flex flex-column gap-4">
-    <div class="d-flex align-items-center justify-content-between">
+    <div class="block-navigation d-flex align-items-center justify-content-between">
         <div class="btn-group btn-group-sm">
             <a href="{{ route('admin.schedule-blocks.index', ['scope' => 'upcoming']) }}" class="btn {{ $scope === 'upcoming' ? 'btn-dark' : 'btn-outline-dark' }}">
                 Upcoming Blocks
@@ -27,7 +27,7 @@
 
     <div class="card card-clean">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 responsive-table">
                 <thead>
                     <tr>
                         <th>Date</th>
@@ -40,21 +40,21 @@
                 <tbody>
                     @forelse ($blocks as $block)
                         <tr>
-                            <td>
+                            <td data-label="Date" data-mobile-order="key">
                                 <div class="fw-semibold text-dark">{{ $block->block_date->format('M j, Y (D)') }}</div>
                             </td>
-                            <td>
+                            <td data-label="Time Period" data-mobile-nowrap>
                                 <span class="badge bg-light text-dark border">
                                     {{ \Illuminate\Support\Carbon::parse($block->start_time)->format('g:i A') }} – {{ \Illuminate\Support\Carbon::parse($block->end_time)->format('g:i A') }}
                                 </span>
                             </td>
-                            <td>
+                            <td data-label="Reason">
                                 {{ $block->reason ?: 'No reason specified' }}
                             </td>
-                            <td>
+                            <td data-label="Created By">
                                 <small class="text-muted">{{ $block->creator?->name ?? 'System' }}</small>
                             </td>
-                            <td class="text-end">
+                            <td class="text-end" data-label="Actions" data-mobile-order="actions">
                                 <form method="POST" action="{{ route('admin.schedule-blocks.destroy', $block) }}" class="d-inline" onsubmit="return confirm('Remove this unavailable period?');">
                                     @csrf
                                     @method('DELETE')
@@ -66,7 +66,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center py-5 text-muted">
+                            <td colspan="5" data-label="" class="text-center py-5 text-muted">
                                 <i class="bi bi-calendar-check display-6 d-block mb-2 text-muted opacity-50"></i>
                                 No {{ $scope }} unavailable periods found.
                             </td>

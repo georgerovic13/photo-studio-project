@@ -36,7 +36,7 @@
                 </x-empty-state>
             @else
                 <div class="table-responsive">
-                    <table class="table data-table align-middle">
+                    <table class="table data-table align-middle responsive-table">
                         <thead>
                             <tr>
                                 <th>Booking</th>
@@ -51,22 +51,22 @@
                         <tbody>
                             @foreach ($bookings as $booking)
                                 <tr>
-                                    <td>
+                                    <td data-label="Booking" data-mobile-order="key" data-mobile-wrap="reference">
                                         <a class="cell-title" href="{{ route('client.payments.show', $booking) }}">{{ $booking->package?->name ?? 'Build Your Own' }}</a>
                                         <span class="cell-sub font-monospace">{{ $booking->booking_reference }}</span>
                                     </td>
-                                    <td>
+                                    <td data-label="Session" data-mobile-nowrap>
                                         <div class="fw-semibold">{{ $booking->session_date->format('M j, Y') }}</div>
                                         <span class="cell-sub">{{ $booking->start_label }}</span>
                                     </td>
-                                    <td><x-status-badge :status="$booking->status" /></td>
-                                    <td>
+                                    <td data-label="Status" data-mobile-order="status"><x-status-badge :status="$booking->status" /></td>
+                                    <td data-label="Progress">
                                         <x-payment-progress :paid="$booking->confirmed_paid" :total="$booking->total_amount" :show-labels="false" />
                                         <span class="cell-sub">{{ $booking->payments->where('status', \App\Enums\PaymentStatus::Confirmed)->count() }} payment(s)</span>
                                     </td>
-                                    <td class="text-end fw-semibold">{{ peso($booking->confirmed_paid) }}</td>
-                                    <td class="text-end fw-semibold">{{ peso($booking->balance) }}</td>
-                                    <td class="text-end">
+                                    <td class="text-end fw-semibold" data-label="Paid" data-mobile-nowrap>{{ peso($booking->confirmed_paid) }}</td>
+                                    <td class="text-end fw-semibold" data-label="Balance" data-mobile-nowrap>{{ peso($booking->balance) }}</td>
+                                    <td class="text-end" data-label="Actions" data-mobile-order="actions">
                                         <a class="btn btn-ghost btn-icon btn-xs" href="{{ route('client.payments.show', $booking) }}" aria-label="Payment details">
                                             <i class="bi bi-chevron-right"></i>
                                         </a>

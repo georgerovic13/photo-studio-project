@@ -1,5 +1,5 @@
 <div class="table-responsive">
-    <table class="table table-hover align-middle mb-0">
+    <table class="table table-hover align-middle mb-0 responsive-table">
         <thead>
             <tr>
                 <th style="min-width: 260px;">Package</th>
@@ -14,30 +14,30 @@
         <tbody>
             @forelse ($packages as $pkg)
                 <tr>
-                    <td>
+                    <td data-label="Package" data-mobile-order="key">
                         <div class="fw-semibold text-dark">{{ $pkg->display_name }}</div>
                         <div class="text-muted small text-truncate" style="max-width: 320px;">
                             {{ $pkg->description ?? 'No description provided.' }}
                         </div>
                         <code class="small text-muted">{{ $pkg->slug }}</code>
                     </td>
-                    <td>
+                    <td data-label="Price" data-mobile-nowrap>
                         <span class="fw-semibold">{{ $pkg->formatted_price }}</span>
                     </td>
-                    <td>
+                    <td data-label="Duration" data-mobile-nowrap>
                         <span class="badge bg-light text-dark border">{{ $pkg->formatted_duration }}</span>
                     </td>
-                    <td>
+                    <td data-label="Inclusions" data-mobile-nowrap>
                         <span class="badge bg-light text-secondary border">
                             {{ $pkg->services_count }} {{ Str::plural('service', $pkg->services_count) }}
                         </span>
                     </td>
-                    <td>
+                    <td data-label="Bookings" data-mobile-nowrap>
                         <span class="badge bg-light text-dark border">
                             {{ $pkg->bookings_count }}
                         </span>
                     </td>
-                    <td>
+                    <td data-label="Status" data-mobile-order="status">
                         @if ($pkg->status_key === 'archived')
                             <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ $pkg->status_label }}</span>
                         @elseif ($pkg->status_key === 'active')
@@ -46,7 +46,7 @@
                             <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">{{ $pkg->status_label }}</span>
                         @endif
                     </td>
-                    <td class="text-end align-middle">
+                    <td class="text-end align-middle" data-label="Actions" data-mobile-order="actions">
                         <div class="d-flex align-items-center justify-content-end flex-nowrap" style="gap: 8px;">
                             <a href="{{ route('admin.packages.edit', $pkg) }}" class="btn btn-sm btn-icon btn-outline-dark d-inline-flex align-items-center justify-content-center flex-shrink-0" title="Edit package">
                                 <i class="bi bi-pencil"></i>
@@ -94,7 +94,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="text-center py-5 text-muted">
+                    <td colspan="7" data-label="" class="text-center py-5 text-muted">
                         <i class="bi bi-box2 display-6 d-block mb-2 text-muted opacity-50"></i>
                         No packages found matching your criteria.
                     </td>

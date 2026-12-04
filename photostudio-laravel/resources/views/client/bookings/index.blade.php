@@ -63,7 +63,7 @@
                 </x-empty-state>
             @else
                 <div class="table-responsive">
-                    <table class="table data-table align-middle">
+                    <table class="table data-table align-middle responsive-table">
                         <thead>
                             <tr>
                                 <th>Session</th>
@@ -78,25 +78,25 @@
                         <tbody>
                             @foreach ($bookings as $booking)
                                 <tr>
-                                    <td>
+                                    <td data-label="Session" data-mobile-order="key">
                                         <a class="cell-title" href="{{ route('client.bookings.show', $booking) }}">{{ $booking->package?->name ?? 'Build Your Own' }}</a>
                                         <span class="cell-sub">{{ $booking->booking_type->label() }} · {{ $booking->formatted_duration }}</span>
                                     </td>
-                                    <td><span class="font-monospace" style="font-size:.78rem;">{{ $booking->booking_reference }}</span></td>
-                                    <td>
+                                    <td data-label="Reference" data-mobile-wrap="reference"><span class="font-monospace" style="font-size:.78rem;">{{ $booking->booking_reference }}</span></td>
+                                    <td data-label="Date &amp; Time" data-mobile-nowrap>
                                         <div class="fw-semibold">{{ $booking->session_date->format('M j, Y') }}</div>
                                         <span class="cell-sub">{{ $booking->start_label }} – {{ $booking->end_label }}</span>
                                     </td>
-                                    <td><x-status-badge :status="$booking->status" /></td>
-                                    <td>
+                                    <td data-label="Status" data-mobile-order="status"><x-status-badge :status="$booking->status" /></td>
+                                    <td data-label="Payment">
                                         <x-payment-progress :paid="$booking->confirmed_paid" :total="$booking->total_amount" :show-labels="false" />
                                         <span class="cell-sub">{{ $booking->confirmed_paid > 0 ? peso($booking->confirmed_paid).' paid' : 'No payment recorded' }}</span>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" data-label="Total" data-mobile-nowrap>
                                         <div class="fw-semibold">{{ peso($booking->total_amount) }}</div>
                                         <span class="cell-sub">{{ peso($booking->balance) }} due</span>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end" data-label="Actions" data-mobile-order="actions">
                                         <a class="btn btn-ghost btn-icon btn-xs" href="{{ route('client.bookings.show', $booking) }}" aria-label="Open {{ $booking->booking_reference }}">
                                             <i class="bi bi-chevron-right"></i>
                                         </a>

@@ -16,7 +16,7 @@
         <x-payment-progress :paid="$totalPaid" :total="$totalAmount" :show-labels="false" class="mb-3" />
 
         <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
+            <table class="table table-sm align-middle mb-0 responsive-table">
                 <thead>
                     <tr>
                         <th>Payment Information</th>
@@ -25,20 +25,20 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Total Package Amount</td>
-                        <td class="text-end fw-semibold">{{ peso($totalAmount) }}</td>
+                        <td data-label="Payment Information" data-mobile-order="key">Total Package Amount</td>
+                        <td class="text-end fw-semibold" data-label="Amount" data-mobile-nowrap>{{ peso($totalAmount) }}</td>
                     </tr>
                     <tr>
-                        <td>Required Downpayment ({{ $downpaymentPercent }}%)</td>
-                        <td class="text-end">{{ peso($downpaymentRequired) }}</td>
+                        <td data-label="Payment Information" data-mobile-order="key">Required Downpayment ({{ $downpaymentPercent }}%)</td>
+                        <td class="text-end" data-label="Amount" data-mobile-nowrap>{{ peso($downpaymentRequired) }}</td>
                     </tr>
                     <tr>
-                        <td>Total Amount Paid</td>
-                        <td class="text-end text-success fw-semibold">{{ peso($totalPaid) }}</td>
+                        <td data-label="Payment Information" data-mobile-order="key">Total Amount Paid</td>
+                        <td class="text-end text-success fw-semibold" data-label="Amount" data-mobile-nowrap>{{ peso($totalPaid) }}</td>
                     </tr>
                     <tr>
-                        <td>Remaining Balance</td>
-                        <td class="text-end fw-semibold {{ $remainingBalance > 0 ? 'text-danger' : 'text-success' }}">
+                        <td data-label="Payment Information" data-mobile-order="key">Remaining Balance</td>
+                        <td class="text-end fw-semibold {{ $remainingBalance > 0 ? 'text-danger' : 'text-success' }}" data-label="Amount" data-mobile-nowrap>
                             {{ peso($remainingBalance) }}
                         </td>
                     </tr>
@@ -75,7 +75,7 @@
         <div class="form-section-title mb-2">Payment Transaction History</div>
         @if ($booking->payments->isNotEmpty())
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
+                <table class="table table-sm align-middle mb-0 responsive-table">
                     <thead>
                         <tr>
                             <th>Date</th>
@@ -89,12 +89,12 @@
                     <tbody>
                         @foreach ($booking->payments as $payment)
                             <tr>
-                                <td class="small">{{ $payment->payment_date->format('M j, Y') }}</td>
-                                <td class="small font-monospace">{{ $payment->reference_no ?: '—' }}</td>
-                                <td class="small">{{ $payment->method->label() }}</td>
-                                <td class="small text-muted-ink">{{ $payment->recorder?->name ?? 'Studio' }}</td>
-                                <td class="text-end fw-semibold">{{ peso($payment->amount) }}</td>
-                                <td class="text-end"><x-status-badge :status="$payment->status" /></td>
+                                <td class="small" data-label="Date" data-mobile-nowrap>{{ $payment->payment_date->format('M j, Y') }}</td>
+                                <td class="small font-monospace" data-label="Reference" data-mobile-order="key" data-mobile-wrap="reference">{{ $payment->reference_no ?: '—' }}</td>
+                                <td class="small" data-label="Method" data-mobile-nowrap>{{ $payment->method->label() }}</td>
+                                <td class="small text-muted-ink" data-label="Recorded By">{{ $payment->recorder?->name ?? 'Studio' }}</td>
+                                <td class="text-end fw-semibold" data-label="Amount" data-mobile-nowrap>{{ peso($payment->amount) }}</td>
+                                <td class="text-end" data-label="Status" data-mobile-order="status"><x-status-badge :status="$payment->status" /></td>
                             </tr>
                         @endforeach
                     </tbody>

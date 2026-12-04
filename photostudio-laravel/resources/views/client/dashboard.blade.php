@@ -119,7 +119,7 @@
                         </x-empty-state>
                     @else
                         <div class="table-responsive">
-                            <table class="table data-table">
+                            <table class="table data-table responsive-table">
                                 <thead>
                                     <tr>
                                         <th>Session</th>
@@ -132,17 +132,17 @@
                                 <tbody>
                                     @foreach ($overview['recentBookings'] as $booking)
                                         <tr>
-                                            <td>
+                                            <td data-label="Session" data-mobile-order="key">
                                                 <a class="cell-title" href="{{ route('client.bookings.show', $booking) }}">{{ $booking->package?->name ?? 'Build Your Own' }}</a>
                                                 <span class="cell-sub">{{ $booking->booking_reference }}</span>
                                             </td>
-                                            <td>
+                                            <td data-label="Date" data-mobile-nowrap>
                                                 <div class="fw-semibold">{{ $booking->session_date->format('M j, Y') }}</div>
                                                 <span class="cell-sub">{{ $booking->start_label }}</span>
                                             </td>
-                                            <td><x-status-badge :status="$booking->status" /></td>
-                                            <td class="text-end fw-semibold">{{ peso($booking->total_amount) }}</td>
-                                            <td class="text-end">
+                                            <td data-label="Status" data-mobile-order="status"><x-status-badge :status="$booking->status" /></td>
+                                            <td class="text-end fw-semibold" data-label="Total" data-mobile-nowrap>{{ peso($booking->total_amount) }}</td>
+                                            <td class="text-end" data-label="Actions" data-mobile-order="actions">
                                                 <a class="btn btn-ghost btn-icon btn-xs" href="{{ route('client.bookings.show', $booking) }}" aria-label="Open booking">
                                                     <i class="bi bi-chevron-right"></i>
                                                 </a>

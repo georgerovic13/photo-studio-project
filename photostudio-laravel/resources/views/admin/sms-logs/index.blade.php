@@ -40,7 +40,7 @@
                 <div class="col-12 col-md-7">
                     <div class="input-group">
                         <span class="input-group-text bg-transparent text-muted"><i class="bi bi-search"></i></span>
-                        <input id="smsLogSearchInput" type="search" name="q" class="form-control" placeholder="Search booking reference, phone, or message..." value="{{ $search }}" autocomplete="off">
+                        <input id="smsLogSearchInput" type="search" name="q" class="form-control" placeholder="Search booking ref..." value="{{ $search }}" autocomplete="off">
                     </div>
                 </div>
                 <div class="col-12 col-sm-8 col-md-4">

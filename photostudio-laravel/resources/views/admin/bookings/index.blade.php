@@ -11,13 +11,13 @@
            data-status-tab=""
            data-active-class="btn-dark"
            class="btn btn-sm {{ $status === '' ? 'btn-dark' : 'btn-outline-dark' }}">
-            All Bookings <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $counts->sum() }}</span>
+            <span class="booking-status-label">All Bookings</span> <span class="badge bg-secondary-subtle text-secondary ms-1">{{ $counts->sum() }}</span>
         </a>
         <a href="{{ route('admin.bookings.index', ['status' => 'pending']) }}"
            data-status-tab="pending"
            data-active-class="btn-warning text-dark"
            class="btn btn-sm {{ $status === 'pending' ? 'btn-warning text-dark' : 'btn-outline-dark' }}">
-            <i class="bi bi-hourglass-split me-1"></i> Pending
+            <i class="bi bi-hourglass-split me-1"></i><span class="booking-status-label">Pending</span>
             @if(isset($counts['pending']))
                 <span class="badge bg-warning text-dark ms-1">{{ $counts['pending'] }}</span>
             @endif
@@ -26,7 +26,7 @@
            data-status-tab="approved"
            data-active-class="btn-success"
            class="btn btn-sm {{ $status === 'approved' ? 'btn-success' : 'btn-outline-dark' }}">
-            <i class="bi bi-check-circle me-1"></i> Approved
+            <i class="bi bi-check-circle me-1"></i><span class="booking-status-label">Approved</span>
             @if(isset($counts['approved']))
                 <span class="badge bg-success-subtle text-success ms-1">{{ $counts['approved'] }}</span>
             @endif
@@ -35,7 +35,7 @@
            data-status-tab="quoted"
            data-active-class="btn-info text-dark"
            class="btn btn-sm {{ $status === 'quoted' ? 'btn-info text-dark' : 'btn-outline-dark' }}">
-            <i class="bi bi-file-earmark-text me-1"></i> Quoted
+            <i class="bi bi-file-earmark-text me-1"></i><span class="booking-status-label">Quoted</span>
             @if(isset($counts['quoted']))
                 <span class="badge bg-info-subtle text-info-emphasis ms-1">{{ $counts['quoted'] }}</span>
             @endif
@@ -44,7 +44,7 @@
            data-status-tab="completed"
            data-active-class="btn-primary"
            class="btn btn-sm {{ $status === 'completed' ? 'btn-primary' : 'btn-outline-dark' }}">
-            <i class="bi bi-award me-1"></i> Completed
+            <i class="bi bi-award me-1"></i><span class="booking-status-label">Completed</span>
             @if(isset($counts['completed']))
                 <span class="badge bg-primary-subtle text-primary ms-1">{{ $counts['completed'] }}</span>
             @endif
@@ -53,7 +53,7 @@
            data-status-tab="cancelled"
            data-active-class="btn-secondary"
            class="btn btn-sm {{ $status === 'cancelled' ? 'btn-secondary' : 'btn-outline-dark' }}">
-            Cancelled
+            <span class="booking-status-label">Cancelled</span>
         </a>
     </div>
 
