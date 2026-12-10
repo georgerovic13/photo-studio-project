@@ -7,11 +7,40 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Package extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /**
+     * Curated static photos for seeded catalog packages when no custom cover is uploaded.
+     *
+     * @var array<string, array{file: string, alt: string}>
+     */
+    public const DEFAULT_PHOTOS = [
+        'essential-portrait-session' => [
+            'file' => 'essential-portrait.webp',
+            'alt' => 'Professional Filipino portrait in a softly lit cream photography studio.',
+        ],
+        'couples-pre-nup-session' => [
+            'file' => 'couples-pre-nup.webp',
+            'alt' => 'Filipino couple sharing a relaxed, romantic moment outdoors at golden hour.',
+        ],
+        'family-milestone-studio' => [
+            'file' => 'family-milestone.webp',
+            'alt' => 'Filipino family sharing a warm smile in an elegant studio portrait.',
+        ],
+        'intimate-wedding-coverage' => [
+            'file' => 'intimate-wedding.webp',
+            'alt' => 'Filipino bride and groom in an intimate wedding portrait with natural light.',
+        ],
+        'vintage-studio-legacy' => [
+            'file' => 'vintage-studio-legacy.webp',
+            'alt' => 'Timeless Filipino studio portrait in vintage-inspired warm sepia tones.',
+        ],
+    ];
 
     protected $fillable = [
         'name',
@@ -80,9 +109,42 @@ class Package extends Model
 
     public function getCoverUrlAttribute(): string
     {
-        return $this->cover_image
-            ? asset('storage/'.$this->cover_image)
-            : asset('images/package-placeholder.svg');
+        if (filled($this->cover_image)) {
+            $raw = trim((string) $this->cover_image);
+
+            if (Str::startsWith($raw, ['http://', 'https://'])) {
+                return $raw;
+            }
+
+            $normalized = ltrim($raw, '/');
+            $storagePath = Str::startsWith($normalized, 'storage/')
+                ? Str::after($normalized, 'storage/')
+                : $normalized;
+
+            if ($storagePath !== '' && Storage::disk('public')->exists($storagePath)) {
+                return asset('storage/'.$storagePath);
+            }
+
+            if ($normalized !== '' && is_file(public_path($normalized))) {
+                return asset($normalized);
+            }
+        }
+
+        $defaultPhoto = self::DEFAULT_PHOTOS[$this->slug] ?? null;
+        if ($defaultPhoto && is_file(public_path('images/packages/'.$defaultPhoto['file']))) {
+            return asset('images/packages/'.$defaultPhoto['file']);
+        }
+
+        return asset('images/package-placeholder.svg');
+    }
+
+    public function getCoverAltAttribute(): string
+    {
+        if (filled($this->cover_image)) {
+            return (string) $this->name;
+        }
+
+        return self::DEFAULT_PHOTOS[$this->slug]['alt'] ?? (string) $this->name;
     }
 
     public function getStatusKeyAttribute(): string

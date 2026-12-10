@@ -6,13 +6,18 @@
 @section('content')
 <div class="row justify-content-center">
     <div class="col-12 col-xl-10">
-        <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <a href="{{ route('admin.packages.index') }}" class="btn btn-outline-dark btn-sm">
                 <i class="bi bi-arrow-left me-1"></i> Back to packages
             </a>
-            <span class="badge bg-light text-dark border">
-                ID: {{ $package->id }} · {{ $package->slug }}
-            </span>
+            <div class="d-flex align-items-center gap-2">
+                <a href="{{ route('admin.packages.show', $package) }}" class="btn btn-outline-dark btn-sm">
+                    <i class="bi bi-eye me-1"></i> View package
+                </a>
+                <span class="badge bg-light text-dark border">
+                    ID: {{ $package->id }} · {{ $package->slug }}
+                </span>
+            </div>
         </div>
 
         <div class="card card-clean">
@@ -56,11 +61,23 @@
 
                         <div class="col-12 col-md-6">
                             <label for="cover_image" class="form-label">Cover Image</label>
-                            @if ($package->cover_image)
-                                <div class="mb-2 d-flex align-items-center gap-2">
-                                    <span class="badge bg-secondary-subtle text-secondary border">Current file: {{ basename($package->cover_image) }}</span>
+                            <div class="mb-2">
+                                <div class="rounded overflow-hidden border bg-light" style="max-width: 280px; aspect-ratio: 16 / 9;">
+                                    <img
+                                        id="coverImagePreview"
+                                        src="{{ $package->cover_url }}"
+                                        alt="{{ $package->cover_alt }}"
+                                        class="w-100 h-100"
+                                        style="object-fit: cover; display: block;"
+                                        onerror="this.onerror=null;this.src='{{ asset('images/package-placeholder.svg') }}';"
+                                    >
                                 </div>
-                            @endif
+                                @if ($package->cover_image)
+                                    <div class="mt-2 d-flex align-items-center gap-2">
+                                        <span class="badge bg-secondary-subtle text-secondary border">Current file: {{ basename($package->cover_image) }}</span>
+                                    </div>
+                                @endif
+                            </div>
                             <input type="file" id="cover_image" name="cover_image" class="form-control @error('cover_image') is-invalid @enderror" accept="image/*">
                             <div class="form-text">Leave empty to keep current image. Max 3MB (JPEG, PNG, WebP).</div>
                             @error('cover_image')
@@ -144,3 +161,23 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.getElementById('cover_image')?.addEventListener('change', (event) => {
+    const file = event.target.files?.[0];
+    const preview = document.getElementById('coverImagePreview');
+    if (!file || !preview) {
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        if (typeof e.target?.result === 'string') {
+            preview.src = e.target.result;
+        }
+    };
+    reader.readAsDataURL(file);
+});
+</script>
+@endpush

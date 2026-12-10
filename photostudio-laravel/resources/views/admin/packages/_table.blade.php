@@ -15,11 +15,26 @@
             @forelse ($packages as $pkg)
                 <tr>
                     <td data-label="Package" data-mobile-order="key">
-                        <div class="fw-semibold text-dark">{{ $pkg->display_name }}</div>
-                        <div class="text-muted small text-truncate" style="max-width: 320px;">
-                            {{ $pkg->description ?? 'No description provided.' }}
+                        <div class="d-flex align-items-center gap-3">
+                            <a href="{{ route('admin.packages.show', $pkg) }}" class="flex-shrink-0 d-block rounded overflow-hidden border bg-light" style="width: 64px; height: 42px;" title="Preview {{ $pkg->display_name }}">
+                                <img
+                                    src="{{ $pkg->cover_url }}"
+                                    alt="{{ $pkg->cover_alt }}"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="w-100 h-100"
+                                    style="object-fit: cover; display: block;"
+                                    onerror="this.onerror=null;this.src='{{ asset('images/package-placeholder.svg') }}';"
+                                >
+                            </a>
+                            <div class="min-w-0">
+                                <div class="fw-semibold text-dark">{{ $pkg->display_name }}</div>
+                                <div class="text-muted small text-truncate" style="max-width: 280px;">
+                                    {{ $pkg->description ?? 'No description provided.' }}
+                                </div>
+                                <code class="small text-muted">{{ $pkg->slug }}</code>
+                            </div>
                         </div>
-                        <code class="small text-muted">{{ $pkg->slug }}</code>
                     </td>
                     <td data-label="Price" data-mobile-nowrap>
                         <span class="fw-semibold">{{ $pkg->formatted_price }}</span>
@@ -48,6 +63,9 @@
                     </td>
                     <td class="text-end align-middle" data-label="Actions" data-mobile-order="actions">
                         <div class="d-flex align-items-center justify-content-end flex-nowrap" style="gap: 8px;">
+                            <a href="{{ route('admin.packages.show', $pkg) }}" class="btn btn-sm btn-icon btn-outline-dark d-inline-flex align-items-center justify-content-center flex-shrink-0" title="View package">
+                                <i class="bi bi-eye"></i>
+                            </a>
                             <a href="{{ route('admin.packages.edit', $pkg) }}" class="btn btn-sm btn-icon btn-outline-dark d-inline-flex align-items-center justify-content-center flex-shrink-0" title="Edit package">
                                 <i class="bi bi-pencil"></i>
                             </a>

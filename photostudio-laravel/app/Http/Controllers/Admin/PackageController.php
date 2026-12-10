@@ -74,6 +74,13 @@ class PackageController
         return redirect()->route('admin.packages.index')->with('success', 'Package "'.$package->name.'" created.');
     }
 
+    public function show(Package $package): View
+    {
+        $package->load('services')->loadCount('bookings');
+
+        return view('admin.packages.show', compact('package'));
+    }
+
     public function edit(Package $package): View
     {
         $package->load('services');

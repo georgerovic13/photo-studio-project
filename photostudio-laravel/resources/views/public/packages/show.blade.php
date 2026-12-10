@@ -28,9 +28,13 @@
             <div class="row g-4 g-xl-5">
                 <div class="col-lg-7">
                     <div class="package-cover {{ $coverClass }}" style="aspect-ratio: 16/8.2; border-radius: 18px; border: 1px solid var(--ls-line);">
-                        @if ($package->cover_image)
-                            <img src="{{ $package->cover_url }}" alt="{{ $package->name }}">
-                        @endif
+                        <img
+                            src="{{ $package->cover_url }}"
+                            alt="{{ $package->cover_alt }}"
+                            loading="eager"
+                            decoding="async"
+                            onerror="this.onerror=null;this.src='{{ asset('images/package-placeholder.svg') }}';"
+                        >
                         <span class="cover-label">Lumen Studio · {{ $package->name }}</span>
                     </div>
 
