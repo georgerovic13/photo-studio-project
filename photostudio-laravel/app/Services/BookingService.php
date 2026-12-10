@@ -83,11 +83,24 @@ class BookingService
                     ]);
                 }
 
+                if (! $locked->client) {
+                    throw ValidationException::withMessages([
+                        'booking' => 'Booking is missing valid customer information.',
+                    ]);
+                }
+
+                if ($locked->booking_type !== BookingType::BuildYourOwn && ! $locked->package) {
+                    throw ValidationException::withMessages([
+                        'booking' => 'Booking is missing valid package details.',
+                    ]);
+                }
+
                 $this->schedule->assertAvailable(
                     $locked->session_date,
                     $locked->start_time,
                     $locked->duration_minutes,
                     $locked->id,
+                    enforceLeadTime: false,
                 );
 
                 $locked->update([

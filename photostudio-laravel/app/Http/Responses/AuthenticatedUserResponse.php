@@ -31,11 +31,7 @@ class AuthenticatedUserResponse implements LoginResponse, PasskeyLoginResponse, 
             ]);
         }
 
-        $destination = $user->isAdmin()
-            ? route('admin.dashboard')
-            : route('client.dashboard');
-
-        $redirect = redirect()->intended($destination);
+        $redirect = redirect()->intended(route('home'));
 
         if ($request->wantsJson()) {
             return new JsonResponse([

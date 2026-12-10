@@ -14,19 +14,23 @@
     <div class="col-12 col-xl-9">
         <div class="card card-clean">
             <div class="card-body p-3 p-md-4">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
-                    <div class="d-flex flex-wrap align-items-center gap-3 small">
-                        <span class="d-flex align-items-center gap-1">
-                            <span style="display:inline-block;width:12px;height:12px;background:#1f7a5c;border-radius:3px;"></span> Approved session
+                <div class="calendar-legend mb-3 pb-3 border-bottom" role="region" aria-label="Calendar status legend">
+                    <div class="calendar-legend-items small">
+                        <span class="calendar-legend-item">
+                            <span class="calendar-legend-swatch" style="background-color:#1f7a5c;" aria-hidden="true"></span>
+                            <span>Approved session</span>
                         </span>
-                        <span class="d-flex align-items-center gap-1">
-                            <span style="display:inline-block;width:12px;height:12px;background:#c48a2c;border-radius:3px;"></span> Pending review
+                        <span class="calendar-legend-item">
+                            <span class="calendar-legend-swatch" style="background-color:#c48a2c;" aria-hidden="true"></span>
+                            <span>Pending review</span>
                         </span>
-                        <span class="d-flex align-items-center gap-1">
-                            <span style="display:inline-block;width:12px;height:12px;background:#2b7a9b;border-radius:3px;"></span> Quoted
+                        <span class="calendar-legend-item">
+                            <span class="calendar-legend-swatch" style="background-color:#2b7a9b;" aria-hidden="true"></span>
+                            <span>Quoted</span>
                         </span>
-                        <span class="d-flex align-items-center gap-1">
-                            <span style="display:inline-block;width:12px;height:12px;background:#a9a39a;border-radius:3px;"></span> Unavailable block
+                        <span class="calendar-legend-item">
+                            <span class="calendar-legend-swatch" style="background-color:#a9a39a;" aria-hidden="true"></span>
+                            <span>Unavailable block</span>
                         </span>
                     </div>
                     <small class="text-muted">

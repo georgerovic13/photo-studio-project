@@ -48,8 +48,14 @@ class ScheduleService
      *
      * @return array{ok:bool, message:?string}
      */
-    public function check(Carbon $date, string $startTime, int $durationMinutes, ?int $excludeBookingId = null): array
-    {
+    public function check(
+        Carbon $date,
+        string $startTime,
+        int $durationMinutes,
+        ?int $excludeBookingId = null,
+        bool $enforceLeadTime = true,
+    ): array {
+        $date = $date->copy()->startOfDay();
         $durationMinutes = max(1, $durationMinutes);
         $startMinutes = $this->toMinutes($startTime);
         $endMinutes = $startMinutes + $durationMinutes;
@@ -63,8 +69,12 @@ class ScheduleService
 
         $today = Carbon::today();
 
-        if ($date->lt($today->copy()->addDays($lead))) {
+        if ($enforceLeadTime && $date->lt($today->copy()->addDays($lead))) {
             return $this->fail('Bookings need at least '.$lead.' days of lead time. The earliest date is '.$today->copy()->addDays($lead)->format('M j, Y').'.');
+        }
+
+        if (! $enforceLeadTime && $date->lt($today)) {
+            return $this->fail('Cannot approve or schedule a session for a past date.');
         }
 
         if ($date->gt($today->copy()->addDays($advance))) {
@@ -113,7 +123,7 @@ class ScheduleService
             });
 
         if ($overlappingBookings->isNotEmpty()) {
-            $next = $this->suggestedSlots($date, $durationMinutes, $excludeBookingId, 2);
+            $next = $this->suggestedSlots($date, $durationMinutes, $excludeBookingId, 2, $enforceLeadTime);
             $hasApproved = $overlappingBookings->contains(fn ($booking) => $booking->status === BookingStatus::Approved);
             $prefix = $hasApproved
                 ? 'That time overlaps an approved session or its cleanup buffer.'
@@ -127,10 +137,15 @@ class ScheduleService
         return ['ok' => true, 'message' => null];
     }
 
-    public function assertAvailable(Carbon|\DateTimeInterface|string $date, string $startTime, int $durationMinutes, ?int $excludeBookingId = null): void
-    {
+    public function assertAvailable(
+        Carbon|\DateTimeInterface|string $date,
+        string $startTime,
+        int $durationMinutes,
+        ?int $excludeBookingId = null,
+        bool $enforceLeadTime = true,
+    ): void {
         $date = $date instanceof Carbon ? $date->copy() : Carbon::parse($date);
-        $check = $this->check($date, $startTime, $durationMinutes, $excludeBookingId);
+        $check = $this->check($date, $startTime, $durationMinutes, $excludeBookingId, $enforceLeadTime);
 
         if (! $check['ok']) {
             throw ValidationException::withMessages(['start_time' => $check['message']]);
@@ -142,13 +157,17 @@ class ScheduleService
      *
      * @return array{date:string, open:bool, message:?string, slots:array<int,array{time:string,label:string,available:bool}>}
      */
-    public function slotsForDate(Carbon|\DateTimeInterface|string $date, int $durationMinutes, ?int $excludeBookingId = null): array
-    {
+    public function slotsForDate(
+        Carbon|\DateTimeInterface|string $date,
+        int $durationMinutes,
+        ?int $excludeBookingId = null,
+        bool $enforceLeadTime = true,
+    ): array {
         $date = $date instanceof Carbon ? $date->copy() : Carbon::parse($date);
         $date->startOfDay();
         $durationMinutes = max(1, $durationMinutes);
 
-        $dateCheck = $this->dateAvailability($date);
+        $dateCheck = $this->dateAvailability($date, $enforceLeadTime);
 
         if ($dateCheck !== null) {
             return [
@@ -216,15 +235,20 @@ class ScheduleService
     /**
      * @return array<int, string>
      */
-    public function suggestedSlots(Carbon $date, int $durationMinutes, ?int $excludeBookingId = null, int $limit = 3): array
-    {
-        $slots = $this->slotsForDate($date, $durationMinutes, $excludeBookingId)['slots'];
+    public function suggestedSlots(
+        Carbon $date,
+        int $durationMinutes,
+        ?int $excludeBookingId = null,
+        int $limit = 3,
+        bool $enforceLeadTime = true,
+    ): array {
+        $slots = $this->slotsForDate($date, $durationMinutes, $excludeBookingId, $enforceLeadTime)['slots'];
         $free = array_values(array_filter($slots, fn ($slot) => $slot['available']));
 
-        if ($free === [] && $this->dateAvailability($date) === null) {
+        if ($free === [] && $this->dateAvailability($date, $enforceLeadTime) === null) {
             for ($offset = 1; $offset <= 7; $offset++) {
                 $nextDate = $date->copy()->addDays($offset);
-                $candidate = $this->slotsForDate($nextDate, $durationMinutes, $excludeBookingId);
+                $candidate = $this->slotsForDate($nextDate, $durationMinutes, $excludeBookingId, $enforceLeadTime);
 
                 if ($candidate['slots'] !== []) {
                     $free = array_values(array_filter($candidate['slots'], fn ($slot) => $slot['available']));
@@ -252,14 +276,19 @@ class ScheduleService
         return $this->timeString($this->toMinutes($startTime) + $durationMinutes);
     }
 
-    public function dateAvailability(Carbon $date): ?string
+    public function dateAvailability(Carbon $date, bool $enforceLeadTime = true): ?string
     {
+        $date = $date->copy()->startOfDay();
         $lead = (int) StudioSetting::get('min_lead_days', 2);
         $advance = (int) StudioSetting::get('max_advance_days', 120);
         $today = Carbon::today();
 
-        if ($date->lt($today->copy()->addDays($lead))) {
+        if ($enforceLeadTime && $date->lt($today->copy()->addDays($lead))) {
             return 'Bookings need at least '.$lead.' days of lead time. The earliest date is '.$today->copy()->addDays($lead)->format('M j, Y').'.';
+        }
+
+        if (! $enforceLeadTime && $date->lt($today)) {
+            return 'Cannot approve or schedule a session for a past date.';
         }
 
         if ($date->gt($today->copy()->addDays($advance))) {

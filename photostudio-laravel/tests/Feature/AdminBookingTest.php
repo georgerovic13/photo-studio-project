@@ -219,4 +219,133 @@ class AdminBookingTest extends TestCase
         $this->assertEquals('500.00', $fresh->discount_amount);
         $this->assertEquals('6500.00', $fresh->total_amount); // 5000 + 2000 - 500
     }
+
+    public function test_admin_can_approve_pending_booking_scheduled_within_lead_time_and_view_on_calendar(): void
+    {
+        Mail::fake();
+        Carbon::setTestNow(Carbon::parse('2026-12-10 08:00:00'));
+
+        try {
+            StudioSetting::put('min_lead_days', '2');
+            $package = Package::factory()->create(['duration_minutes' => 60]);
+
+            $todayBooking = Booking::factory()->create([
+                'package_id' => $package->id,
+                'session_date' => Carbon::today()->toDateString(),
+                'start_time' => '10:00:00',
+                'end_time' => '11:00:00',
+                'duration_minutes' => 60,
+                'status' => BookingStatus::Pending,
+            ]);
+
+            $tomorrowBooking = Booking::factory()->create([
+                'package_id' => $package->id,
+                'session_date' => Carbon::tomorrow()->toDateString(),
+                'start_time' => '13:00:00',
+                'end_time' => '14:00:00',
+                'duration_minutes' => 60,
+                'status' => BookingStatus::Pending,
+            ]);
+
+            $todayResponse = $this->actingAs($this->admin)->patch(route('admin.bookings.approve', $todayBooking));
+            $todayResponse->assertSessionHasNoErrors();
+            $todayResponse->assertSessionHas('success', fn ($message) => str_contains($message, $todayBooking->booking_reference.' approved.'));
+            $this->assertEquals(BookingStatus::Approved, $todayBooking->fresh()->status);
+
+            $tomorrowResponse = $this->actingAs($this->admin)->patch(route('admin.bookings.approve', $tomorrowBooking));
+            $tomorrowResponse->assertSessionHasNoErrors();
+            $tomorrowResponse->assertSessionHas('success', fn ($message) => str_contains($message, $tomorrowBooking->booking_reference.' approved.'));
+            $this->assertEquals(BookingStatus::Approved, $tomorrowBooking->fresh()->status);
+
+            $calendarResponse = $this->actingAs($this->admin)->getJson(route('admin.calendar.events', [
+                'start' => Carbon::today()->toDateString(),
+                'end' => Carbon::today()->addDays(3)->toDateString(),
+            ]));
+
+            $calendarResponse->assertOk();
+            $events = collect($calendarResponse->json())->keyBy('id');
+            $this->assertSame('#1f7a5c', $events->get('booking-'.$todayBooking->id)['backgroundColor']);
+            $this->assertSame('#1f7a5c', $events->get('booking-'.$tomorrowBooking->id)['backgroundColor']);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_admin_cannot_approve_overlapping_pending_booking_within_lead_time(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-10 08:00:00'));
+
+        try {
+            StudioSetting::put('min_lead_days', '2');
+            $package = Package::factory()->create(['duration_minutes' => 60]);
+            $tomorrow = Carbon::tomorrow()->toDateString();
+
+            $first = Booking::factory()->create([
+                'package_id' => $package->id,
+                'session_date' => $tomorrow,
+                'start_time' => '10:00:00',
+                'end_time' => '11:00:00',
+                'duration_minutes' => 60,
+                'status' => BookingStatus::Pending,
+            ]);
+
+            $this->actingAs($this->admin)->patch(route('admin.bookings.approve', $first))
+                ->assertSessionHasNoErrors();
+            $this->assertEquals(BookingStatus::Approved, $first->fresh()->status);
+
+            $overlapping = Booking::factory()->create([
+                'package_id' => $package->id,
+                'session_date' => $tomorrow,
+                'start_time' => '10:30:00',
+                'end_time' => '11:30:00',
+                'duration_minutes' => 60,
+                'status' => BookingStatus::Pending,
+            ]);
+
+            $response = $this->actingAs($this->admin)->patch(route('admin.bookings.approve', $overlapping));
+            $response->assertSessionHasErrors('start_time');
+            $this->assertEquals(BookingStatus::Pending, $overlapping->fresh()->status);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_admin_cannot_approve_cancelled_or_rejected_booking_within_lead_time(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-10 08:00:00'));
+
+        try {
+            StudioSetting::put('min_lead_days', '2');
+            $package = Package::factory()->create(['duration_minutes' => 60]);
+            $tomorrow = Carbon::tomorrow()->toDateString();
+
+            $cancelled = Booking::factory()->create([
+                'package_id' => $package->id,
+                'session_date' => $tomorrow,
+                'start_time' => '10:00:00',
+                'end_time' => '11:00:00',
+                'duration_minutes' => 60,
+                'status' => BookingStatus::Cancelled,
+            ]);
+
+            $rejected = Booking::factory()->create([
+                'package_id' => $package->id,
+                'session_date' => $tomorrow,
+                'start_time' => '13:00:00',
+                'end_time' => '14:00:00',
+                'duration_minutes' => 60,
+                'status' => BookingStatus::Rejected,
+            ]);
+
+            $this->actingAs($this->admin)->patch(route('admin.bookings.approve', $cancelled))
+                ->assertSessionHasErrors('booking');
+            $this->assertEquals(BookingStatus::Cancelled, $cancelled->fresh()->status);
+
+            $this->actingAs($this->admin)->patch(route('admin.bookings.approve', $rejected))
+                ->assertSessionHasErrors('booking');
+            $this->assertEquals(BookingStatus::Rejected, $rejected->fresh()->status);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
 }

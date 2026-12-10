@@ -55,7 +55,7 @@ class PublicPackageSortTest extends TestCase
                 'file' => 'intimate-wedding.webp',
                 'alt' => 'Filipino bride and groom in an intimate wedding portrait with natural light.',
             ],
-            'vintage-studio-legacy-archived' => [
+            'vintage-studio-legacy' => [
                 'name' => 'Vintage Studio Legacy',
                 'file' => 'vintage-studio-legacy.webp',
                 'alt' => 'Timeless Filipino studio portrait in vintage-inspired warm sepia tones.',

@@ -19,7 +19,7 @@ class AdminUserSeeder extends Seeder
                 'first_name' => 'Studio',
                 'last_name' => 'Administrator',
                 'phone' => '09175550100',
-                'address' => '24 Mabini Street, Quezon City, Metro Manila',
+                'address' => 'Brgy. Burgos, Lopez Quezon, Quezon Province',
                 'password' => Hash::make('Admin@12345'),
                 'is_active' => true,
                 'email_verified_at' => now(),

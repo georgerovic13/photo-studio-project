@@ -79,11 +79,12 @@ if (el) {
             day: 'Day',
         },
         events: el.dataset.eventsUrl,
+        eventDisplay: 'block',
         eventTimeFormat: { hour: 'numeric', minute: '2-digit', meridiem: 'short' },
         slotLabelFormat: { hour: 'numeric', minute: '2-digit', meridiem: 'short' },
         eventContent: (info) => {
             if (!mobileCalendar.matches || info.view.type !== 'dayGridMonth') {
-                return;
+                return true;
             }
 
             const dot = document.createElement('span');

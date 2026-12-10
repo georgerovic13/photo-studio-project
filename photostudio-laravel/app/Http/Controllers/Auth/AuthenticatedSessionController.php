@@ -30,11 +30,7 @@ class AuthenticatedSessionController
 
         $request->session()->regenerate();
 
-        $destination = $request->user()->isAdmin()
-            ? route('admin.dashboard')
-            : route('client.dashboard');
-
-        return redirect()->intended($destination);
+        return redirect()->intended(route('home'));
     }
 
     public function destroy(Request $request): RedirectResponse

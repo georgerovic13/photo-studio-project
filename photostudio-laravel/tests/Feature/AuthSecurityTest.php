@@ -37,7 +37,7 @@ class AuthSecurityTest extends TestCase
 
         $this->post(route('two-factor.login.store'), [
             'recovery_code' => 'backup-code',
-        ])->assertRedirect(route('client.dashboard'));
+        ])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($user);
         $this->assertNotContains('backup-code', $user->refresh()->recoveryCodes());
@@ -79,7 +79,7 @@ class AuthSecurityTest extends TestCase
             ->assertDontSee('href="/account/security"', false);
     }
 
-    public function test_login_response_routes_admins_to_the_admin_dashboard(): void
+    public function test_login_response_routes_admins_to_the_home_page(): void
     {
         $admin = User::factory()->admin()->create([
             'password' => 'Secret@123',
@@ -88,7 +88,7 @@ class AuthSecurityTest extends TestCase
         $this->post(route('login.store'), [
             'email' => $admin->email,
             'password' => 'Secret@123',
-        ])->assertRedirect(route('admin.dashboard'));
+        ])->assertRedirect(route('home'));
 
         $this->assertAuthenticatedAs($admin);
     }

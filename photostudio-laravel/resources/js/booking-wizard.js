@@ -63,12 +63,37 @@ function initBookingWizard(root) {
         downpayment: document.getElementById('reviewDownpayment'),
     };
 
+    const defaultPackageId = packageRadios.find((radio) => radio.checked)?.value || null;
+    const initialType = typeInputs.find((input) => input.checked)?.value || 'as_is';
+    const initialServiceQuantities = {};
+    form.querySelectorAll('[data-service-qty]').forEach((input) => {
+        const qty = Number(input.value) || 0;
+        if (qty > 0) {
+            initialServiceQuantities[input.dataset.id] = qty;
+        }
+    });
+
     const state = {
         step: 1,
         maxVisited: 1,
         date: sessionDateInput.value || '',
         time: startTimeInput.value || '',
         slotsKey: '',
+        activeType: initialType,
+        selections: {
+            as_is: {
+                packageId: defaultPackageId,
+                services: {},
+            },
+            custom: {
+                packageId: defaultPackageId,
+                services: initialType === 'custom' ? { ...initialServiceQuantities } : {},
+            },
+            build_your_own: {
+                packageId: null,
+                services: initialType === 'build_your_own' ? { ...initialServiceQuantities } : {},
+            },
+        },
     };
 
     let flatpickrInstance = null;
@@ -329,8 +354,43 @@ function initBookingWizard(root) {
         root.querySelector('.wizard-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
+    const saveCurrentTypeSelections = () => {
+        const type = state.activeType;
+        if (!state.selections[type]) return;
+        state.selections[type].packageId = type === 'build_your_own'
+            ? null
+            : (packageRadios.find((radio) => radio.checked)?.value || null);
+        state.selections[type].services = type === 'as_is' ? {} : quantities();
+    };
+
+    const applyTypeSelections = (type) => {
+        const selection = state.selections[type] || { packageId: null, services: {} };
+
+        if (type !== 'build_your_own') {
+            const targetPkgId = selection.packageId || defaultPackageId;
+            packageRadios.forEach((radio) => {
+                radio.checked = targetPkgId !== null && String(radio.value) === String(targetPkgId);
+            });
+        }
+
+        const serviceQuantities = type === 'as_is' ? {} : (selection.services || {});
+        form.querySelectorAll('[data-service-qty]').forEach((input) => {
+            const qty = serviceQuantities[input.dataset.id] ?? 0;
+            clampQuantity(input, qty);
+        });
+    };
+
     const syncTypeSections = () => {
         const type = currentType();
+
+        if (type !== state.activeType) {
+            saveCurrentTypeSelections();
+            state.activeType = type;
+            state.slotsKey = '';
+            clearError();
+        }
+
+        applyTypeSelections(type);
 
         if (type === 'build_your_own') {
             packageSection?.classList.add('d-none');
@@ -368,6 +428,7 @@ function initBookingWizard(root) {
             if (!input) return;
             const delta = Number(button.dataset.qtyAction);
             clampQuantity(input, (Number(input.value) || 0) + delta);
+            saveCurrentTypeSelections();
             updateEstimate();
             scheduleSlotReload();
         });
@@ -376,11 +437,13 @@ function initBookingWizard(root) {
     form.querySelectorAll('[data-service-qty]').forEach((input) => {
         input.addEventListener('input', () => {
             clampQuantity(input, input.value);
+            saveCurrentTypeSelections();
             updateEstimate();
             scheduleSlotReload();
         });
         input.addEventListener('change', () => {
             clampQuantity(input, input.value);
+            saveCurrentTypeSelections();
             updateEstimate();
             scheduleSlotReload();
         });
@@ -388,6 +451,7 @@ function initBookingWizard(root) {
 
     typeInputs.forEach((input) => input.addEventListener('change', syncTypeSections));
     packageRadios.forEach((input) => input.addEventListener('change', () => {
+        saveCurrentTypeSelections();
         updateEstimate();
         scheduleSlotReload();
     }));

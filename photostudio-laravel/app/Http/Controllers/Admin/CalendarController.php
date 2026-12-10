@@ -40,10 +40,10 @@ class CalendarController
             ->get()
             ->map(function (Booking $booking) {
                 $colors = match ($booking->status) {
-                    BookingStatus::Approved => ['#1f7a5c', '#1a6850'],
+                    BookingStatus::Approved, BookingStatus::Completed => ['#1f7a5c', '#1a6850'],
                     BookingStatus::Pending => ['#c48a2c', '#a97624'],
                     BookingStatus::Quoted => ['#2b7a9b', '#236a87'],
-                    default => ['#5b6470', '#4c545e'],
+                    default => ['#1f7a5c', '#1a6850'],
                 };
 
                 return [
